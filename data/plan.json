@@ -2,7 +2,7 @@
   "version": 2,
   "title": "Сервер #43 — Распределение городов (Frozen Era)",
   "eraName": "Frozen Era (Snow Realm)",
-  "updatedAt": "2026-12-06T16:38:24.738Z",
+  "updatedAt": "2026-12-06T16:44:45.417Z",
   "assignments": {
     "lv6-c6-r6": "ally-1",
     "lv6-c7-r6": "ally-1",
@@ -10,7 +10,9 @@
     "lv6-c6-r7": "ally-1",
     "royal-city": "ally-1",
     "lv6-c8-r7": "ally-1",
-    "lv6-c6-r8": "ally-1"
+    "lv6-c6-r8": "ally-1",
+    "lv6-c7-r8": "ally-2",
+    "lv6-c8-r8": "ally-2"
   },
   "notes": {},
   "nodeOverrides": {},
