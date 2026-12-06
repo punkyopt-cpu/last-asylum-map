@@ -7,6 +7,7 @@ import type {MapNodeOverride, MapPlanSnapshot, MapUnderlayConfig} from './types'
  */
 export interface MapPlanRepository {
     load(preferRemote?: boolean): Promise<MapPlanSnapshot>
+    checkRemoteUpdate(): Promise<MapPlanSnapshot | null>
     save(snapshot: MapPlanSnapshot): Promise<void>
     reset(): Promise<MapPlanSnapshot>
     publish(snapshot: MapPlanSnapshot, token: string): Promise<void>
@@ -137,6 +138,8 @@ function getGitHubContentsUrl(): string {
  */
 export class GitHubMapPlanRepository implements MapPlanRepository {
     private readonly storageKey: string
+    private lastSha: string | null = null
+    private lastEtag: string | null = null
 
     constructor(storageKey: string = APP_CONFIG.storageKey) {
         this.storageKey = storageKey
@@ -152,27 +155,59 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
         }
     }
 
-    private async loadRemote(): Promise<MapPlanSnapshot | null> {
+    private async fetchRemote(useConditionalEtag: boolean): Promise<{
+        changed: boolean
+        snapshot: MapPlanSnapshot | null
+    }> {
         try {
             const url = `${getGitHubContentsUrl()}?ref=${APP_CONFIG.github.branch}`
+            const headers: Record<string, string> = {
+                Accept: 'application/vnd.github+json',
+            }
+            if (useConditionalEtag && this.lastEtag) {
+                headers['If-None-Match'] = this.lastEtag
+            }
+
             const response = await fetch(url, {
                 cache: 'no-store',
-                headers: {
-                    Accept: 'application/vnd.github+json',
-                },
+                headers,
             })
-            if (!response.ok) return null
+
+            if (response.status === 304) {
+                return {changed: false, snapshot: null}
+            }
+            if (!response.ok) {
+                return {changed: false, snapshot: null}
+            }
+
+            const etag = response.headers.get('etag')
+            if (etag) {
+                this.lastEtag = etag
+            }
+
             const data: unknown = await response.json()
-            if (!isRecord(data) || typeof data.content !== 'string') return null
+            if (!isRecord(data) || typeof data.content !== 'string') {
+                return {changed: false, snapshot: null}
+            }
+
+            const remoteSha = typeof data.sha === 'string' ? data.sha : null
+            if (useConditionalEtag && remoteSha && remoteSha === this.lastSha) {
+                return {changed: false, snapshot: null}
+            }
+            if (remoteSha) {
+                this.lastSha = remoteSha
+            }
+
             const jsonText = decodeUtf8Base64(data.content)
-            return parsePlanSnapshot(JSON.parse(jsonText))
+            const snapshot = parsePlanSnapshot(JSON.parse(jsonText))
+            return {changed: Boolean(snapshot), snapshot}
         } catch {
-            return null
+            return {changed: false, snapshot: null}
         }
     }
 
     async load(preferRemote = true): Promise<MapPlanSnapshot> {
-        const remote = await this.loadRemote()
+        const {snapshot: remote} = await this.fetchRemote(false)
         const local = this.loadLocal()
 
         if (preferRemote && remote) {
@@ -182,6 +217,11 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
             return local.updatedAt >= remote.updatedAt ? local : remote
         }
         return local ?? remote ?? createDefaultPlanSnapshot()
+    }
+
+    async checkRemoteUpdate(): Promise<MapPlanSnapshot | null> {
+        const {changed, snapshot} = await this.fetchRemote(true)
+        return changed ? snapshot : null
     }
 
     async save(snapshot: MapPlanSnapshot): Promise<void> {

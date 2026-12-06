@@ -25,7 +25,9 @@ export function AllianceSidebar({
     highlightAllianceId,
     onToggleHighlight,
 }: AllianceSidebarProps) {
-    const [collapsed, setCollapsed] = useState(false)
+    const [collapsed, setCollapsed] = useState(
+        () => typeof window !== 'undefined' && window.innerWidth < 1024,
+    )
 
     if (collapsed) {
         return (

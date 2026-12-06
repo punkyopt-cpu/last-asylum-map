@@ -47,7 +47,9 @@ export function CitiesSidebar({
     onUpdateOverride,
     onResetOverride,
 }: CitiesSidebarProps) {
-    const [collapsed, setCollapsed] = useState(false)
+    const [collapsed, setCollapsed] = useState(
+        () => typeof window !== 'undefined' && window.innerWidth < 1024,
+    )
     const [search, setSearch] = useState('')
     const [levelFilter, setLevelFilter] = useState<string>('all')
 

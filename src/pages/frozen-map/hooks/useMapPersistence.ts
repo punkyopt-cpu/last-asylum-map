@@ -3,9 +3,12 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {type MapPlanRepository, mapPlanRepository} from '../model/repository'
 import {useMapStore} from '../model/useMapStore'
 
+const POLL_INTERVAL_MS = 30_000
+
 /**
  * Синхронизирует состояние планировщика с репозиторием:
- * загрузка с GitHub/localStorage, автосохранение черновика, публикация на GitHub и экспорт JSON.
+ * загрузка с GitHub/localStorage, автообновление по хешу (SHA/ETag) в режиме просмотра,
+ * автосохранение черновика, публикация на GitHub и экспорт JSON.
  */
 export function useMapPersistence(
     preferRemote = true,
@@ -38,6 +41,19 @@ export function useMapPersistence(
             cancelled = true
         }
     }, [hydrate, preferRemote, repository, setStatus])
+
+    useEffect(() => {
+        if (!preferRemote || status !== 'ready') return
+        const intervalId = window.setInterval(() => {
+            if (document.hidden) return
+            void repository.checkRemoteUpdate().then((updated) => {
+                if (updated) {
+                    hydrate(updated)
+                }
+            })
+        }, POLL_INTERVAL_MS)
+        return () => window.clearInterval(intervalId)
+    }, [hydrate, preferRemote, repository, status])
 
     useEffect(() => {
         if (!hydratedRef.current || status !== 'ready' || readOnly) return
