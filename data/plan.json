@@ -1,0 +1,16 @@
+{
+    "version": 2,
+    "title": "Сервер #43 — Распределение городов (Frozen Era)",
+    "eraName": "Frozen Era (Snow Realm)",
+    "updatedAt": "2026-12-06T19:25:00.000Z",
+    "assignments": {},
+    "notes": {},
+    "nodeOverrides": {},
+    "underlay": {
+        "imageDataUrl": null,
+        "opacity": 0.75,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+    }
+}

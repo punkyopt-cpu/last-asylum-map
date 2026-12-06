@@ -1,0 +1,49 @@
+{
+    "name": "last-asylum-map",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "lint": "oxlint --type-aware . && oxfmt --check",
+        "lint:fix": "oxlint --type-aware --fix . && oxfmt",
+        "format": "oxfmt",
+        "format:check": "oxfmt --check"
+    },
+    "dependencies": {
+        "class-variance-authority": "latest",
+        "clsx": "latest",
+        "cn": "^0.5.2",
+        "lucide-react": "latest",
+        "radix-ui": "^1.8.2",
+        "react": "latest",
+        "react-dom": "latest",
+        "react-hook-form": "latest",
+        "react-router": "latest",
+        "tailwind-merge": "latest",
+        "tw-animate-css": "latest",
+        "zustand": "latest"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "latest",
+        "@testing-library/jest-dom": "latest",
+        "@testing-library/react": "latest",
+        "@testing-library/user-event": "latest",
+        "@types/node": "latest",
+        "@types/react": "latest",
+        "@types/react-dom": "latest",
+        "@vitejs/plugin-react": "latest",
+        "jsdom": "latest",
+        "oxfmt": "latest",
+        "oxlint": "latest",
+        "oxlint-tsgolint": "latest",
+        "tailwindcss": "latest",
+        "typescript": "latest",
+        "vite": "latest",
+        "vitest": "latest"
+    }
+}
