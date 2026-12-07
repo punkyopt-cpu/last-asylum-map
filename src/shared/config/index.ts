@@ -50,3 +50,11 @@ export const APP_CONFIG = {
         allowDiagonalAdjacency: true,
     },
 } as const
+
+/**
+ * Возвращает прямой raw-URL файла в репозитории GitHub (без лимита REST API 60 req/h на IP).
+ */
+export function getGitHubRawUrl(filePath: string): string {
+    const {owner, repo, branch} = APP_CONFIG.github
+    return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`
+}

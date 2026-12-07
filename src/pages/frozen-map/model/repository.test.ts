@@ -16,7 +16,7 @@ function decodeBase64Utf8(base64: string): string {
     return new TextDecoder().decode(bytes)
 }
 
-describe('GitHubMapPlanRepository reverse publish & conflict protection', () => {
+describe('GitHubMapPlanRepository raw read, reverse publish & conflict protection', () => {
     const originalFetch = globalThis.fetch
 
     beforeEach(() => {
@@ -28,12 +28,38 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
         vi.restoreAllMocks()
     })
 
-    it('публикует plan.json v3 через GET sha -> PUT UTF-8 Base64 и обновляет локальный sha', async () => {
+    it('читает plan.json через raw.githubusercontent.com без лимита REST API', async () => {
         const plan = createDefaultPlanSnapshot()
         plan.days[0].assignments['royal-city'] = 'ally-1'
 
         const fetchMock = vi.fn<typeof fetch>()
-        // 1) load() -> GET data/plan.json (sha-1)
+        fetchMock.mockResolvedValueOnce(
+            new Response(JSON.stringify(plan), {status: 200, headers: {etag: '"raw-etag-1"'}}),
+        )
+        fetchMock.mockResolvedValueOnce(new Response(null, {status: 304}))
+
+        globalThis.fetch = fetchMock
+        const repo = new GitHubMapPlanRepository('test-storage-raw')
+        const loaded = await repo.load(true)
+        expect(loaded.days[0].assignments['royal-city']).toBe('ally-1')
+
+        const firstUrl =
+            typeof fetchMock.mock.calls[0]?.[0] === 'string' ? fetchMock.mock.calls[0][0] : ''
+        expect(firstUrl).toContain('raw.githubusercontent.com')
+
+        // Повторный поллинг возвращает 304 -> null
+        const updated = await repo.checkRemoteUpdate()
+        expect(updated).toBeNull()
+    })
+
+    it('публикует plan.json v3 через GET sha -> PUT UTF-8 Base64 (с fallback на API при недоступном raw)', async () => {
+        const plan = createDefaultPlanSnapshot()
+        plan.days[0].assignments['royal-city'] = 'ally-1'
+
+        const fetchMock = vi.fn<typeof fetch>()
+        // 1) raw.githubusercontent.com недоступен -> fallback на REST API
+        fetchMock.mockResolvedValueOnce(new Response('not found', {status: 404}))
+        // 2) load() -> GET API data/plan.json (sha-1)
         fetchMock.mockResolvedValueOnce(
             new Response(
                 JSON.stringify({
@@ -43,9 +69,9 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
                 {status: 200, headers: {etag: '"etag-1"'}},
             ),
         )
-        // 2) publish() -> GET data/plan.json (sha-1, совпадает)
+        // 3) publish() -> GET API data/plan.json (sha-1, совпадает)
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({sha: 'sha-1'}), {status: 200}))
-        // 3) publish() -> PUT data/plan.json -> sha-2
+        // 4) publish() -> PUT API data/plan.json -> sha-2
         fetchMock.mockResolvedValueOnce(
             new Response(JSON.stringify({content: {sha: 'sha-2'}}), {status: 200}),
         )
@@ -58,8 +84,8 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
         loaded.days[0].assignments['lv6-c7-r6'] = 'ally-2'
         await repo.publish(loaded, 'ghp_test_token')
 
-        expect(fetchMock).toHaveBeenCalledTimes(3)
-        const putCall = fetchMock.mock.calls[2]
+        expect(fetchMock).toHaveBeenCalledTimes(4)
+        const putCall = fetchMock.mock.calls[3]
         expect(putCall[1]?.method).toBe('PUT')
         const rawBody = typeof putCall[1]?.body === 'string' ? putCall[1].body : '{}'
         const putBody = JSON.parse(rawBody) as {
@@ -80,7 +106,8 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
         const plan = createDefaultPlanSnapshot()
 
         const fetchMock = vi.fn<typeof fetch>()
-        // 1) load() получает sha-1
+        // raw -> 404, API -> sha-1
+        fetchMock.mockResolvedValueOnce(new Response('not found', {status: 404}))
         fetchMock.mockResolvedValueOnce(
             new Response(
                 JSON.stringify({
@@ -90,7 +117,7 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
                 {status: 200},
             ),
         )
-        // 2) при publish() GitHub уже имеет sha-999 (кто-то сделал git push)
+        // при publish() GitHub уже имеет sha-999
         fetchMock.mockResolvedValueOnce(
             new Response(JSON.stringify({sha: 'sha-999'}), {status: 200}),
         )
@@ -100,8 +127,7 @@ describe('GitHubMapPlanRepository reverse publish & conflict protection', () => 
         const loaded = await repo.load(true)
 
         await expect(repo.publish(loaded, 'ghp_test_token', false)).rejects.toThrow(/CONFLICT:/)
-        // PUT не вызывался!
-        expect(fetchMock).toHaveBeenCalledTimes(2)
+        expect(fetchMock).toHaveBeenCalledTimes(3)
     })
 
     it('публикует валидный cities.json через PUT и отклоняет невалидный до запроса', async () => {

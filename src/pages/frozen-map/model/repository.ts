@@ -1,4 +1,4 @@
-import {APP_CONFIG} from '@/shared/config'
+import {APP_CONFIG, getGitHubRawUrl} from '@/shared/config'
 
 import type {CitySpecEntry, MapPlanSnapshot} from './types'
 import {
@@ -82,7 +82,43 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
         }
     }
 
-    private async fetchRemote(useConditionalEtag: boolean): Promise<{
+    private async fetchRemoteRaw(useConditionalEtag: boolean): Promise<{
+        status: 'ok' | 'not_modified' | 'failed'
+        snapshot: MapPlanSnapshot | null
+    }> {
+        try {
+            const url = getGitHubRawUrl(APP_CONFIG.github.planFilePath)
+            const headers: Record<string, string> = {}
+            if (useConditionalEtag && this.lastEtag) {
+                headers['If-None-Match'] = this.lastEtag
+            }
+
+            const response = await fetch(url, {
+                cache: 'no-store',
+                headers,
+            })
+
+            if (response.status === 304) {
+                return {status: 'not_modified', snapshot: null}
+            }
+            if (!response.ok) {
+                return {status: 'failed', snapshot: null}
+            }
+
+            const etag = response.headers.get('etag')
+            if (etag) {
+                this.lastEtag = etag
+            }
+
+            const rawJson: unknown = await response.json()
+            const snapshot = parsePlanSnapshot(rawJson)
+            return snapshot ? {status: 'ok', snapshot} : {status: 'failed', snapshot: null}
+        } catch {
+            return {status: 'failed', snapshot: null}
+        }
+    }
+
+    private async fetchRemoteApi(useConditionalEtag: boolean): Promise<{
         changed: boolean
         snapshot: MapPlanSnapshot | null
     }> {
@@ -130,6 +166,20 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
         }
     }
 
+    private async fetchRemote(useConditionalEtag: boolean): Promise<{
+        changed: boolean
+        snapshot: MapPlanSnapshot | null
+    }> {
+        const rawResult = await this.fetchRemoteRaw(useConditionalEtag)
+        if (rawResult.status === 'not_modified') {
+            return {changed: false, snapshot: null}
+        }
+        if (rawResult.status === 'ok' && rawResult.snapshot) {
+            return {changed: true, snapshot: rawResult.snapshot}
+        }
+        return this.fetchRemoteApi(useConditionalEtag)
+    }
+
     async load(preferRemote = true): Promise<MapPlanSnapshot> {
         const {snapshot: remote} = await this.fetchRemote(false)
         const local = this.loadLocal()
@@ -149,6 +199,18 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
     }
 
     async loadCitiesSpec(): Promise<Record<string, CitySpecEntry>> {
+        try {
+            const rawRes = await fetch(getGitHubRawUrl(APP_CONFIG.github.citiesFilePath), {
+                cache: 'no-store',
+            })
+            if (rawRes.ok) {
+                const parsed: unknown = await rawRes.json()
+                return parseCitiesSpec(parsed)
+            }
+        } catch {
+            // Переходим к запасному каналу через GitHub REST API
+        }
+
         try {
             const url = `${getGitHubFileUrl(APP_CONFIG.github.citiesFilePath)}?ref=${APP_CONFIG.github.branch}`
             const response = await fetch(url, {
