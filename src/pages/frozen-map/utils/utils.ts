@@ -26,8 +26,8 @@ export interface AllianceStats {
 
 const NODE_KIND_LABELS: Record<MapNodeKind, string> = {
     royal_city: 'Королевский город',
-    city: 'Город',
-    stronghold: 'Раскопка цитадели',
+    city: 'Деревня / Город',
+    stronghold: 'Цитадель (раскопка)',
 }
 
 /**

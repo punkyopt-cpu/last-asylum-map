@@ -1,5 +1,6 @@
 import {create} from 'zustand'
 
+import bundledCitiesSpec from '../../../../data/cities.json'
 import type {
     CitySpecEntry,
     MapCaptureStep,
@@ -12,7 +13,7 @@ import type {
     MapSector,
     MapUnderlayConfig,
 } from './types'
-import {addDaysIso, createDefaultPlanSnapshot} from './validation'
+import {addDaysIso, createDefaultPlanSnapshot, parseCitiesSpec} from './validation'
 
 export interface MapFilters {
     search: string
@@ -104,6 +105,8 @@ function updateActiveDay(
     }
 }
 
+const INITIAL_CITIES_SPEC = parseCitiesSpec(bundledCitiesSpec)
+
 /**
  * Zustand store планировщика карты Frozen Era (Сервер #43, v3 с версионностью по дням и Diff).
  */
@@ -111,7 +114,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
     status: 'loading',
     errorMessage: null,
     plan: createDefaultPlanSnapshot(),
-    citiesSpec: {},
+    citiesSpec: INITIAL_CITIES_SPEC,
     citiesDirty: false,
     tooltipNodeId: null,
     modalNodeId: null,

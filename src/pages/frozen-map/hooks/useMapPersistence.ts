@@ -46,7 +46,9 @@ export function useMapPersistence(
             .then(([loadedPlan, loadedCities]) => {
                 if (cancelled) return
                 hydratedRef.current = true
-                setCitiesSpec(loadedCities, false)
+                if (Object.keys(loadedCities).length > 0) {
+                    setCitiesSpec(loadedCities, false)
+                }
                 hydrate(loadedPlan)
             })
             .catch(() => {
