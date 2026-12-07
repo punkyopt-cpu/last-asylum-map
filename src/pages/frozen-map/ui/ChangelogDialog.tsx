@@ -12,7 +12,6 @@ import {
     DialogTitle,
 } from '@/shared/ui/dialog'
 import {Label} from '@/shared/ui/label'
-import {ScrollArea} from '@/shared/ui/scroll-area'
 import {Switch} from '@/shared/ui/switch'
 
 import {CHANGELOG_RELEASES} from '../model/changelog'
@@ -31,7 +30,7 @@ export function ChangelogDialog({open, onOpenChange}: ChangelogDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-xl">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                         <DialogTitle className="flex items-center gap-2">
@@ -60,8 +59,8 @@ export function ChangelogDialog({open, onOpenChange}: ChangelogDialogProps) {
                     </DialogDescription>
                 </DialogHeader>
 
-                <ScrollArea className="min-h-0 flex-1 pr-2">
-                    <div className="space-y-4 py-1">
+                <div className="max-h-[58vh] overflow-y-auto overscroll-contain pr-2">
+                    <div className="space-y-3 py-1">
                         {CHANGELOG_RELEASES.map((release) => {
                             const items = simpleMode ? release.simpleItems : release.technicalItems
                             return (
@@ -92,7 +91,7 @@ export function ChangelogDialog({open, onOpenChange}: ChangelogDialogProps) {
                             )
                         })}
                     </div>
-                </ScrollArea>
+                </div>
 
                 <DialogFooter>
                     <Button type="button" onClick={() => onOpenChange(false)}>
