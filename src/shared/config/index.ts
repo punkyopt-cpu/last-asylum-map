@@ -21,6 +21,6 @@ export const APP_CONFIG = {
     },
     captureRules: {
         /** false = только прямое касание стороной (верх/низ/лево/право); true = включая диагонали */
-        allowDiagonalAdjacency: false,
+        allowDiagonalAdjacency: true,
     },
 } as const
