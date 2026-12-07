@@ -28,7 +28,12 @@ describe('captureRules: Пылающая печь 1–30, раскопки ци�
         expect(parseResistanceValue('Без сопротивления')).toBe(0)
 
         expect(getFurnaceRequirement('city', 'Без сопротивления').minFurnaceLevel).toBeNull()
-        expect(getFurnaceRequirement('stronghold', '4 000 RES').minFurnaceLevel).toBe(18)
+        const lv1 = getFurnaceRequirement('stronghold', '4 000 RES')
+        expect(lv1.minFurnaceLevel).toBe(18)
+        expect(lv1.riskyMinRes).toBe(3750)
+        expect(lv1.riskyFurnaceLevel).toBe(17)
+        expect(lv1.riskyLabel).toContain('большими потерями')
+
         expect(getFurnaceRequirement('stronghold', '6 000 RES').minFurnaceLevel).toBe(22)
         expect(getFurnaceRequirement('stronghold', '8 000 RES').minFurnaceLevel).toBe(26)
         expect(getFurnaceRequirement('stronghold', '9 500 RES').minFurnaceLevel).toBe(29)
@@ -37,6 +42,8 @@ describe('captureRules: Пылающая печь 1–30, раскопки ци�
         const lv6 = getFurnaceRequirement('stronghold', '10 500 RES')
         expect(lv6.minFurnaceLevel).toBe(30)
         expect(lv6.deficitAtMaxFurnace).toBe(250)
+        expect(lv6.riskyMinRes).toBe(10250)
+        expect(lv6.riskyFurnaceLevel).toBe(30)
     })
 
     it('проверяет правило касания: Lv.1 всегда валиден, Lv.2+ требует соседа (и поддерживает режим диагонали)', () => {

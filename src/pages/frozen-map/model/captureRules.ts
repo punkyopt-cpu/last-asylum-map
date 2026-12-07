@@ -56,14 +56,20 @@ export const STRONGHOLD_RESISTANCE_BY_LEVEL: Readonly<Record<number, number>> = 
 export interface FurnaceRequirementInfo {
     /** Числовое значение сопротивления (0 — сопротивление не требуется) */
     requiredRes: number
-    /** Минимальный уровень печи (1..30), либо null если печь не требуется */
+    /** Минимальный уровень печи (1..30) для чистого пробития, либо null если печь не требуется */
     minFurnaceLevel: number | null
     /** Сопротивление, которое даёт указанный уровень печи */
     furnaceRes: number | null
     /** Сколько не хватает даже при печи 30 ур. (0, если печь покрывает требование) */
     deficitAtMaxFurnace: number
+    /** Минимальный порог сопротивления для попытки с большими потерями (requiredRes - 250) */
+    riskyMinRes: number | null
+    /** Минимальный уровень печи (1..30), попадающий в окно -250 RES (если есть) */
+    riskyFurnaceLevel: number | null
     /** Краткая человекочитаемая подсказка для UI */
     label: string
+    /** Подсказка про окно -250 RES с большими потерями */
+    riskyLabel: string | null
 }
 
 /**
@@ -115,9 +121,26 @@ export function getFurnaceRequirement(
             minFurnaceLevel: null,
             furnaceRes: null,
             deficitAtMaxFurnace: 0,
+            riskyMinRes: null,
+            riskyFurnaceLevel: null,
             label: 'Печь не требуется (без сопротивления)',
+            riskyLabel: null,
         }
     }
+
+    const riskyMinRes = Math.max(0, requiredRes - 250)
+    let riskyFurnaceLevel: number | null = null
+    for (let level = 1; level <= 30; level++) {
+        const res = FURNACE_RESISTANCE_BY_LEVEL[level]
+        if (res >= riskyMinRes && res < requiredRes) {
+            riskyFurnaceLevel = level
+            break
+        }
+    }
+
+    const riskyLabel = riskyFurnaceLevel
+        ? `От ${riskyMinRes.toLocaleString('ru-RU')} RES (печь ${riskyFurnaceLevel} ур. · ${FURNACE_RESISTANCE_BY_LEVEL[riskyFurnaceLevel].toLocaleString('ru-RU')}): можно пробовать, но с большими потерями`
+        : `При сопротивлении от ${riskyMinRes.toLocaleString('ru-RU')} RES (−250 от босса) можно пробовать, но с большими потерями`
 
     for (let level = 1; level <= 30; level++) {
         const res = FURNACE_RESISTANCE_BY_LEVEL[level]
@@ -127,7 +150,10 @@ export function getFurnaceRequirement(
                 minFurnaceLevel: level,
                 furnaceRes: res,
                 deficitAtMaxFurnace: 0,
+                riskyMinRes,
+                riskyFurnaceLevel,
                 label: `Печь ${level}+ ур. (${res.toLocaleString('ru-RU')} RES)`,
+                riskyLabel,
             }
         }
     }
@@ -139,7 +165,10 @@ export function getFurnaceRequirement(
         minFurnaceLevel: 30,
         furnaceRes: maxRes,
         deficitAtMaxFurnace: deficit,
+        riskyMinRes,
+        riskyFurnaceLevel,
         label: `Печь 30 ур. (${maxRes.toLocaleString('ru-RU')}) + ${deficit.toLocaleString('ru-RU')} RES доп. бафом`,
+        riskyLabel,
     }
 }
 

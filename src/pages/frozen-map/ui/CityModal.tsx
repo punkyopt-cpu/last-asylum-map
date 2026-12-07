@@ -144,16 +144,23 @@ export function CityModal({
                                     )}
                                 </div>
                                 {furnace && (
-                                    <div
-                                        className={`mt-1.5 text-xs font-medium ${
-                                            furnace.deficitAtMaxFurnace > 0
-                                                ? 'text-amber-300'
-                                                : furnace.minFurnaceLevel
-                                                  ? 'text-orange-300'
-                                                  : 'text-emerald-300'
-                                        }`}
-                                    >
-                                        🔥 {furnace.label}
+                                    <div className="mt-1.5 space-y-0.5">
+                                        <div
+                                            className={`text-xs font-medium ${
+                                                furnace.deficitAtMaxFurnace > 0
+                                                    ? 'text-amber-300'
+                                                    : furnace.minFurnaceLevel
+                                                      ? 'text-orange-300'
+                                                      : 'text-emerald-300'
+                                            }`}
+                                        >
+                                            🔥 {furnace.label}
+                                        </div>
+                                        {furnace.riskyLabel && (
+                                            <p className="text-[11px] text-amber-200/85">
+                                                ⚠️ {furnace.riskyLabel}
+                                            </p>
+                                        )}
                                     </div>
                                 )}
                             </div>

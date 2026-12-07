@@ -112,6 +112,11 @@ export function CityTooltipCard({
                     >
                         🔥 {furnace.label}
                     </div>
+                    {furnace.riskyLabel && (
+                        <p className="mt-0.5 text-[10.5px] leading-snug text-amber-200/85">
+                            ⚠️ {furnace.riskyLabel}
+                        </p>
+                    )}
                 </div>
 
                 {hasAdjacencyViolation && (
