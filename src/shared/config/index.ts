@@ -1,3 +1,29 @@
+const DEFAULT_GITHUB_OWNER = 'punkyopt-cpu'
+const DEFAULT_GITHUB_REPO = 'last-asylum-map'
+
+/**
+ * Автоматически определяет GitHub owner/repo из URL GitHub Pages (`<owner>.github.io/<repo>/`).
+ * На localhost или стороннем домене возвращает основной репозиторий проекта.
+ */
+export function resolveGitHubRepo(): {owner: string; repo: string} {
+    if (typeof window !== 'undefined') {
+        const host = window.location.hostname.toLowerCase()
+        if (host.endsWith('.github.io')) {
+            const owner = host.slice(0, -'.github.io'.length)
+            const firstSegment = window.location.pathname.split('/').filter(Boolean)[0]
+            if (owner && firstSegment) {
+                return {owner, repo: firstSegment}
+            }
+            if (owner) {
+                return {owner, repo: `${owner}.github.io`}
+            }
+        }
+    }
+    return {owner: DEFAULT_GITHUB_OWNER, repo: DEFAULT_GITHUB_REPO}
+}
+
+const detectedGitHub = resolveGitHubRepo()
+
 /**
  * Централизованная конфигурация окружения приложения.
  * Секреты и токены сюда не помещаются: токен публикации вводится офицером локально в браузере.
@@ -8,8 +34,8 @@ export const APP_CONFIG = {
     storageKey: 'last-asylum-frozen-era-map-v2',
     tokenSessionKey: 'last-asylum-gh-token',
     github: {
-        owner: 'punkyopt-cpu',
-        repo: 'last-asylum-map',
+        owner: detectedGitHub.owner,
+        repo: detectedGitHub.repo,
         branch: 'main',
         planFilePath: 'data/plan.json',
         citiesFilePath: 'data/cities.json',
