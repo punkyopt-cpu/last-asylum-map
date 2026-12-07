@@ -1,7 +1,10 @@
 import {
     Building2,
+    ChevronDown,
+    ChevronUp,
     PanelRightClose,
     PanelRightOpen,
+    Pencil,
     RotateCcw,
     Search,
     ShieldAlert,
@@ -52,6 +55,7 @@ export function CitiesSidebar({
     )
     const [search, setSearch] = useState('')
     const [levelFilter, setLevelFilter] = useState<string>('all')
+    const [showOverrideEditor, setShowOverrideEditor] = useState(false)
 
     const allianceById = useMemo(() => {
         const map = new Map<string, Alliance>()
@@ -126,87 +130,108 @@ export function CitiesSidebar({
                 </Button>
             </div>
 
-            {selectedNode && (
-                <div className="border-border/70 bg-background/40 space-y-2.5 border-b p-3">
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                            <Badge variant="secondary" className="text-[11px] font-bold">
-                                {formatNodeLevel(selectedNode.level)}
-                            </Badge>
-                            <span className="text-muted-foreground font-mono text-[11px]">
-                                {formatCoords(selectedNode.x, selectedNode.y)}
+            {!readOnly && selectedNode && (
+                <div className="border-border/70 bg-background/40 border-b">
+                    <button
+                        type="button"
+                        onClick={() => setShowOverrideEditor((prev) => !prev)}
+                        className="hover:bg-accent/30 flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors"
+                    >
+                        <span className="text-muted-foreground inline-flex min-w-0 items-center gap-1.5 font-medium">
+                            <Pencil className="size-3 shrink-0" />
+                            <span className="truncate">
+                                Править параметры: {formatNodeLevel(selectedNode.level)}
                             </span>
-                        </div>
-                        {hasSelectedOverride && !readOnly && (
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
-                                onClick={() => onResetOverride(selectedNode.id)}
-                            >
-                                <RotateCcw className="size-3" />
-                                Сбросить
-                            </Button>
+                        </span>
+                        {showOverrideEditor ? (
+                            <ChevronUp className="text-muted-foreground size-3.5 shrink-0" />
+                        ) : (
+                            <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
                         )}
-                    </div>
+                    </button>
 
-                    <div className="space-y-1">
-                        <Label htmlFor="city-cfg-name" className="text-[11px]">
-                            Название города
-                        </Label>
-                        <Input
-                            id="city-cfg-name"
-                            disabled={readOnly}
-                            value={selectedNode.name}
-                            onChange={(e) =>
-                                onUpdateOverride(selectedNode.id, {name: e.target.value})
-                            }
-                            className="h-8 text-xs"
-                        />
-                    </div>
+                    {showOverrideEditor && (
+                        <div className="space-y-2.5 px-3 pb-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5">
+                                    <Badge variant="secondary" className="text-[11px] font-bold">
+                                        {formatNodeLevel(selectedNode.level)}
+                                    </Badge>
+                                    <span className="text-muted-foreground font-mono text-[11px]">
+                                        {formatCoords(selectedNode.x, selectedNode.y)}
+                                    </span>
+                                </div>
+                                {hasSelectedOverride && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
+                                        onClick={() => onResetOverride(selectedNode.id)}
+                                    >
+                                        <RotateCcw className="size-3" />
+                                        Сбросить
+                                    </Button>
+                                )}
+                            </div>
 
-                    <div className="space-y-1">
-                        <Label
-                            htmlFor="city-cfg-production"
-                            className="inline-flex items-center gap-1 text-[11px]"
-                        >
-                            <Sparkles className="text-primary size-3" />
-                            Что даёт (производство / баф)
-                        </Label>
-                        <Textarea
-                            id="city-cfg-production"
-                            disabled={readOnly}
-                            rows={2}
-                            value={selectedNode.production}
-                            onChange={(e) =>
-                                onUpdateOverride(selectedNode.id, {production: e.target.value})
-                            }
-                            className="min-h-14 text-xs"
-                        />
-                    </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="city-cfg-name" className="text-[11px]">
+                                    Название города
+                                </Label>
+                                <Input
+                                    id="city-cfg-name"
+                                    value={selectedNode.name}
+                                    onChange={(e) =>
+                                        onUpdateOverride(selectedNode.id, {name: e.target.value})
+                                    }
+                                    className="h-8 text-xs"
+                                />
+                            </div>
 
-                    <div className="space-y-1 rounded-lg border border-cyan-500/30 bg-cyan-950/20 p-2">
-                        <Label
-                            htmlFor="city-cfg-resistance"
-                            className="inline-flex items-center gap-1 text-[11px] text-cyan-300"
-                        >
-                            <ShieldAlert className="size-3.5" />
-                            Сопротивление
-                        </Label>
-                        <Input
-                            id="city-cfg-resistance"
-                            disabled={readOnly}
-                            value={selectedNode.requiredResistance}
-                            onChange={(e) =>
-                                onUpdateOverride(selectedNode.id, {
-                                    requiredResistance: e.target.value,
-                                })
-                            }
-                            placeholder="например, 3 000 RES"
-                            className="bg-background/60 h-8 border-cyan-500/30 text-xs"
-                        />
-                    </div>
+                            <div className="space-y-1">
+                                <Label
+                                    htmlFor="city-cfg-production"
+                                    className="inline-flex items-center gap-1 text-[11px]"
+                                >
+                                    <Sparkles className="text-primary size-3" />
+                                    Что даёт (производство / баф)
+                                </Label>
+                                <Textarea
+                                    id="city-cfg-production"
+                                    rows={2}
+                                    value={selectedNode.production}
+                                    onChange={(e) =>
+                                        onUpdateOverride(selectedNode.id, {
+                                            production: e.target.value,
+                                        })
+                                    }
+                                    className="min-h-14 text-xs"
+                                />
+                            </div>
+
+                            <div className="space-y-1 rounded-lg border border-cyan-500/30 bg-cyan-950/20 p-2">
+                                <Label
+                                    htmlFor="city-cfg-resistance"
+                                    className="inline-flex items-center gap-1 text-[11px] text-cyan-300"
+                                >
+                                    <ShieldAlert className="size-3.5" />
+                                    Сопротивление
+                                </Label>
+                                <Input
+                                    id="city-cfg-resistance"
+                                    value={selectedNode.requiredResistance}
+                                    onChange={(e) =>
+                                        onUpdateOverride(selectedNode.id, {
+                                            requiredResistance: e.target.value,
+                                        })
+                                    }
+                                    placeholder="например, 3 000 RES"
+                                    className="bg-background/60 h-8 border-cyan-500/30 text-xs"
+                                />
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
