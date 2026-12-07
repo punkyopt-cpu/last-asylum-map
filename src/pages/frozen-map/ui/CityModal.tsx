@@ -1,4 +1,4 @@
-import {Compass, Flame, Shield, ShieldAlert, Sparkles} from 'lucide-react'
+import {CalendarClock, Compass, Flame, Shield, ShieldAlert, Sparkles} from 'lucide-react'
 import {useState} from 'react'
 
 import {Badge} from '@/shared/ui/badge'
@@ -11,45 +11,63 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/shared/ui/dialog'
+import {Input} from '@/shared/ui/input'
 import {Label} from '@/shared/ui/label'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/shared/ui/select'
 import {Textarea} from '@/shared/ui/textarea'
 
 import {getSectorLabel} from '../model/frozenEraSeed'
-import type {Alliance, MapNode} from '../model/types'
+import type {Alliance, MapCaptureStep, MapNode} from '../model/types'
 import {formatCoords, formatNodeLevel, getNodeKindLabel} from '../utils/utils'
 
 interface CityModalProps {
     node: MapNode | null
     alliances: readonly Alliance[]
     assignedAllianceId: string | null
+    captureStep: MapCaptureStep | null
     note: string
     readOnly: boolean
     onClose: () => void
-    onSave: (nodeId: string, allianceId: string | null, note: string) => void
+    onSave: (
+        nodeId: string,
+        allianceId: string | null,
+        note: string,
+        captureStep: MapCaptureStep | null,
+    ) => void
 }
 
 const UNASSIGNED_VALUE = '__unassigned__'
 
 /**
- * Модальное окно редактирования города: показывает название, уровень, производство/баф,
- * требуемое сопротивление и селектор выбора одного альянса из Топ-15 сервера #43.
+ * Модальное окно редактирования города: назначение альянса из Топ-15,
+ * очерёдность захвата (номер + ивент) и заметка офицера.
  */
 export function CityModal({
     node,
     alliances,
     assignedAllianceId,
+    captureStep,
     note,
     readOnly,
     onClose,
     onSave,
 }: CityModalProps) {
     const [draftAllianceId, setDraftAllianceId] = useState<string | null>(assignedAllianceId)
+    const [draftOrder, setDraftOrder] = useState<string>(
+        captureStep ? String(captureStep.order) : '',
+    )
+    const [draftEvent, setDraftEvent] = useState<string>(captureStep?.event ?? '')
     const [draftNote, setDraftNote] = useState(note)
 
     const handleConfirm = () => {
         if (!node) return
-        onSave(node.id, draftAllianceId, draftNote)
+        const parsedOrder = Number(draftOrder.trim())
+        const nextStep: MapCaptureStep | null =
+            draftOrder.trim().length > 0 && Number.isFinite(parsedOrder) && parsedOrder >= 1
+                ? {order: Math.min(999, Math.trunc(parsedOrder)), event: draftEvent.trim()}
+                : null
+
+        onSave(node.id, draftAllianceId, draftNote, nextStep)
         onClose()
     }
 
@@ -74,7 +92,7 @@ export function CityModal({
                             </div>
                             <DialogTitle className="pt-1 text-lg">{node.name}</DialogTitle>
                             <DialogDescription className="sr-only">
-                                Назначение альянса из Топ-15 сервера 43 для выбранного города
+                                Назначение альянса из Топ-15 и очерёдности захвата
                             </DialogDescription>
                         </DialogHeader>
 
@@ -139,13 +157,51 @@ export function CityModal({
                                 </Select>
                             </div>
 
+                            <div className="space-y-2 rounded-lg border border-sky-500/30 bg-sky-950/20 p-3">
+                                <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-300">
+                                    <CalendarClock className="size-3.5" />
+                                    График захвата (цифра на схеме + ивент)
+                                </div>
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div className="space-y-1">
+                                        <Label htmlFor="city-capture-order" className="text-[11px]">
+                                            № очереди
+                                        </Label>
+                                        <Input
+                                            id="city-capture-order"
+                                            type="number"
+                                            min={1}
+                                            max={999}
+                                            disabled={readOnly}
+                                            placeholder="1, 2..."
+                                            value={draftOrder}
+                                            onChange={(e) => setDraftOrder(e.target.value)}
+                                            className="h-8 text-xs"
+                                        />
+                                    </div>
+                                    <div className="col-span-2 space-y-1">
+                                        <Label htmlFor="city-capture-event" className="text-[11px]">
+                                            Ивент / время
+                                        </Label>
+                                        <Input
+                                            id="city-capture-event"
+                                            disabled={readOnly}
+                                            placeholder="18:00 МСК · Взятие поста"
+                                            value={draftEvent}
+                                            onChange={(e) => setDraftEvent(e.target.value)}
+                                            className="h-8 text-xs"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="space-y-1.5">
                                 <Label htmlFor="city-modal-note">Заметка офицера</Label>
                                 <Textarea
                                     id="city-modal-note"
                                     disabled={readOnly}
                                     rows={2}
-                                    placeholder="Время захвата, приоритет, комментарий..."
+                                    placeholder="Комментарий для офицеров..."
                                     value={draftNote}
                                     onChange={(e) => setDraftNote(e.target.value)}
                                 />

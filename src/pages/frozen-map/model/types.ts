@@ -67,6 +67,16 @@ export interface MapNodeOverride {
 }
 
 /**
+ * Шаг очерёдности захвата города в рамках конкретного дня.
+ */
+export interface MapCaptureStep {
+    /** Порядковый номер захвата (целое число >= 1) */
+    order: number
+    /** Название ивента / время захвата (отображается в тултипе) */
+    event: string
+}
+
+/**
  * Снимок распределения городов на конкретный день / этап ивента.
  */
 export interface MapDayPlan {
@@ -78,6 +88,8 @@ export interface MapDayPlan {
     assignments: Record<string, string>
     /** Отображение nodeId -> заметка офицера */
     notes: Record<string, string>
+    /** Очерёдность и ивент захвата по nodeId */
+    capturePlan: Record<string, MapCaptureStep>
 }
 
 /**

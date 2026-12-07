@@ -9,6 +9,7 @@ import {useMapExport} from '../hooks/useMapExport'
 import {useMapPersistence} from '../hooks/useMapPersistence'
 import {useMapViewport} from '../hooks/useMapViewport'
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
+import type {MapCaptureStep} from '../model/types'
 import {useMapStore} from '../model/useMapStore'
 import {
     applyNodeOverrides,
@@ -66,6 +67,7 @@ export function FrozenMapPage({
     const removeActiveDay = useMapStore((s) => s.removeActiveDay)
     const assignNode = useMapStore((s) => s.assignNode)
     const setNodeNote = useMapStore((s) => s.setNodeNote)
+    const setNodeCaptureStep = useMapStore((s) => s.setNodeCaptureStep)
     const updateNodeOverride = useMapStore((s) => s.updateNodeOverride)
     const resetNodeOverride = useMapStore((s) => s.resetNodeOverride)
     const clearAllAssignments = useMapStore((s) => s.clearAllAssignments)
@@ -158,11 +160,17 @@ export function FrozenMapPage({
     const assignedCount = Object.keys(activeDay.assignments).length
 
     const handleSaveCity = useCallback(
-        (nodeId: string, allianceId: string | null, note: string) => {
+        (
+            nodeId: string,
+            allianceId: string | null,
+            note: string,
+            captureStep: MapCaptureStep | null,
+        ) => {
             assignNode(nodeId, allianceId)
             setNodeNote(nodeId, note)
+            setNodeCaptureStep(nodeId, captureStep)
         },
-        [assignNode, setNodeNote],
+        [assignNode, setNodeCaptureStep, setNodeNote],
     )
 
     const handleImportJson = useCallback(
@@ -297,6 +305,7 @@ export function FrozenMapPage({
                         visibleNodeIds={visibleNodeIds}
                         alliances={TOP_15_ALLIANCES}
                         assignments={activeDay.assignments}
+                        capturePlan={activeDay.capturePlan}
                         disconnectedNodeIds={disconnectedNodeIds}
                         selectedNodeId={tooltipNodeId ?? modalNodeId}
                         showDiff={showDiff}
@@ -316,6 +325,7 @@ export function FrozenMapPage({
                             alliance={tooltipAlliance}
                             prevAlliance={tooltipPrevAlliance}
                             diffEntry={tooltipDiffEntry}
+                            captureStep={activeDay.capturePlan[tooltipNode.id] ?? null}
                             note={activeDay.notes[tooltipNode.id] ?? ''}
                             readOnly={readOnly}
                             onEdit={() => setModalNodeId(tooltipNode.id)}
@@ -349,6 +359,7 @@ export function FrozenMapPage({
                 assignedAllianceId={
                     modalNode ? (activeDay.assignments[modalNode.id] ?? null) : null
                 }
+                captureStep={modalNode ? (activeDay.capturePlan[modalNode.id] ?? null) : null}
                 note={modalNode ? (activeDay.notes[modalNode.id] ?? '') : ''}
                 readOnly={readOnly}
                 onClose={() => setModalNodeId(null)}

@@ -1,5 +1,11 @@
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from './frozenEraSeed'
-import type {MapDayPlan, MapNodeOverride, MapPlanSnapshot, MapUnderlayConfig} from './types'
+import type {
+    MapCaptureStep,
+    MapDayPlan,
+    MapNodeOverride,
+    MapPlanSnapshot,
+    MapUnderlayConfig,
+} from './types'
 
 const VALID_NODE_IDS = new Set(FROZEN_ERA_NODES.map((n) => n.id))
 const VALID_ALLIANCE_IDS = new Set(TOP_15_ALLIANCES.map((a) => a.id))
@@ -50,6 +56,7 @@ export function createDefaultPlanSnapshot(): MapPlanSnapshot {
                 label: 'День 1',
                 assignments: {},
                 notes: {},
+                capturePlan: {},
             },
         ],
         nodeOverrides: {},
@@ -109,6 +116,41 @@ function sanitizeStringRecord(
             continue
         }
         result[key] = value
+    }
+
+    return result
+}
+
+function parseCapturePlan(
+    raw: unknown,
+    contextLabel: string,
+    strict: boolean,
+    errors: string[],
+    warnings: string[],
+): Record<string, MapCaptureStep> {
+    const result: Record<string, MapCaptureStep> = {}
+    if (!isRecord(raw)) return result
+
+    for (const [key, value] of Object.entries(raw)) {
+        if (!VALID_NODE_IDS.has(key)) {
+            const msg = `${contextLabel}: неизвестный ID города "${key}".`
+            if (strict) errors.push(msg)
+            else warnings.push(msg)
+            continue
+        }
+        if (!isRecord(value)) {
+            if (strict) errors.push(`${contextLabel}: шаг для "${key}" должен быть объектом.`)
+            continue
+        }
+        const order = typeof value.order === 'number' ? Math.trunc(value.order) : NaN
+        if (!Number.isFinite(order) || order < 1 || order > 999) {
+            if (strict) {
+                errors.push(`${contextLabel}: некорректный номер очереди для "${key}" (1..999).`)
+            }
+            continue
+        }
+        const event = typeof value.event === 'string' ? value.event.trim() : ''
+        result[key] = {order, event}
     }
 
     return result
@@ -231,8 +273,15 @@ export function validatePlanSnapshot(raw: unknown, strict = false): PlanValidati
                     errors,
                     warnings,
                 )
+                const capturePlan = parseCapturePlan(
+                    entry.capturePlan,
+                    `День ${date} (capturePlan)`,
+                    strict,
+                    errors,
+                    warnings,
+                )
 
-                days.push({date, label, assignments, notes})
+                days.push({date, label, assignments, notes, capturePlan})
             }
         }
     } else {
@@ -263,6 +312,7 @@ export function validatePlanSnapshot(raw: unknown, strict = false): PlanValidati
             label: 'День 1',
             assignments,
             notes,
+            capturePlan: {},
         })
     }
 

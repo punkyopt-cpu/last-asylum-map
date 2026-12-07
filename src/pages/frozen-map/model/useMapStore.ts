@@ -1,6 +1,7 @@
 import {create} from 'zustand'
 
 import type {
+    MapCaptureStep,
     MapDataStatus,
     MapDayPlan,
     MapNodeKind,
@@ -55,6 +56,7 @@ interface FrozenMapState {
 
     assignNode: (nodeId: string, allianceId: string | null) => void
     setNodeNote: (nodeId: string, note: string) => void
+    setNodeCaptureStep: (nodeId: string, step: MapCaptureStep | null) => void
     updateNodeOverride: (nodeId: string, patch: MapNodeOverride) => void
     resetNodeOverride: (nodeId: string) => void
     clearAllAssignments: () => void
@@ -154,6 +156,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
                 label: customLabel?.trim() || `День ${state.plan.days.length + 1}`,
                 assignments: {...activeDay.assignments},
                 notes: {...activeDay.notes},
+                capturePlan: {},
             }
             const days = [...state.plan.days, nextDay].sort((a, b) => a.date.localeCompare(b.date))
             return {
@@ -209,6 +212,25 @@ export const useMapStore = create<FrozenMapState>((set) => ({
                         nextNotes[nodeId] = trimmed
                     }
                     return {...day, notes: nextNotes}
+                }),
+            }
+        }),
+
+    setNodeCaptureStep: (nodeId, step) =>
+        set((state) => {
+            if (state.readOnly) return state
+            return {
+                plan: updateActiveDay(state.plan, (day) => {
+                    const nextCapturePlan = {...day.capturePlan}
+                    if (!step) {
+                        delete nextCapturePlan[nodeId]
+                    } else {
+                        nextCapturePlan[nodeId] = {
+                            order: Math.max(1, Math.min(999, Math.trunc(step.order))),
+                            event: step.event.trim(),
+                        }
+                    }
+                    return {...day, capturePlan: nextCapturePlan}
                 }),
             }
         }),

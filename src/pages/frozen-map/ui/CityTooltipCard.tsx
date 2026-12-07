@@ -1,10 +1,19 @@
-import {ArrowRight, Compass, Flame, Pencil, ShieldAlert, Sparkles, X} from 'lucide-react'
+import {
+    ArrowRight,
+    CalendarClock,
+    Compass,
+    Flame,
+    Pencil,
+    ShieldAlert,
+    Sparkles,
+    X,
+} from 'lucide-react'
 
 import {Badge} from '@/shared/ui/badge'
 import {Button} from '@/shared/ui/button'
 
 import {getSectorLabel} from '../model/frozenEraSeed'
-import type {Alliance, MapNode, NodeDiffEntry} from '../model/types'
+import type {Alliance, MapCaptureStep, MapNode, NodeDiffEntry} from '../model/types'
 import {formatCoords, formatNodeLevel, getNodeKindLabel} from '../utils/utils'
 
 interface CityTooltipCardProps {
@@ -12,6 +21,7 @@ interface CityTooltipCardProps {
     alliance: Alliance | null
     prevAlliance: Alliance | null
     diffEntry: NodeDiffEntry | null
+    captureStep: MapCaptureStep | null
     note: string
     readOnly: boolean
     onEdit: () => void
@@ -27,6 +37,7 @@ export function CityTooltipCard({
     alliance,
     prevAlliance,
     diffEntry,
+    captureStep,
     note,
     readOnly,
     onEdit,
@@ -133,6 +144,26 @@ export function CityTooltipCard({
                                 Освобождение: [{prevAlliance.tag}] → Свободен
                             </div>
                         )}
+                    </div>
+                )}
+
+                {captureStep && (
+                    <div className="flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-950/35 px-2.5 py-2 text-[11px]">
+                        <span
+                            className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-white text-xs font-extrabold text-white shadow-sm"
+                            style={{backgroundColor: alliance ? alliance.color : '#38bdf8'}}
+                        >
+                            {captureStep.order}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1 font-semibold text-sky-200">
+                                <CalendarClock className="size-3" />
+                                Очерёдность захвата: #{captureStep.order}
+                            </div>
+                            <p className="text-foreground/90 mt-0.5">
+                                {captureStep.event || 'Ивент не указан'}
+                            </p>
+                        </div>
                     </div>
                 )}
 

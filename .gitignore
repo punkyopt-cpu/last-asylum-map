@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-beget.zip
+plan-prod-backup.json
 .env
 .env.*
 *.local

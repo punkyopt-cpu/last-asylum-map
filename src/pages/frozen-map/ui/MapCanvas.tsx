@@ -2,7 +2,13 @@ import {memo, useMemo} from 'react'
 import type {PointerEvent, RefObject, WheelEvent} from 'react'
 
 import type {MapViewport} from '../hooks/useMapViewport'
-import type {Alliance, MapNode, MapUnderlayConfig, NodeDiffEntry} from '../model/types'
+import type {
+    Alliance,
+    MapCaptureStep,
+    MapNode,
+    MapUnderlayConfig,
+    NodeDiffEntry,
+} from '../model/types'
 import type {MapLayers} from '../model/useMapStore'
 import {buildUniqueEdges, formatNodeLevel, splitSquarePolygon} from '../utils/utils'
 import {MapNodeIcon} from './MapIcons'
@@ -15,6 +21,7 @@ interface MapCanvasProps {
     visibleNodeIds: ReadonlySet<string>
     alliances: readonly Alliance[]
     assignments: Record<string, string>
+    capturePlan: Record<string, MapCaptureStep>
     disconnectedNodeIds: ReadonlySet<string>
     selectedNodeId: string | null
     showDiff: boolean
@@ -42,6 +49,7 @@ export const MapCanvas = memo(function MapCanvas({
     visibleNodeIds,
     alliances,
     assignments,
+    capturePlan,
     disconnectedNodeIds,
     selectedNodeId,
     showDiff,
@@ -298,6 +306,7 @@ export const MapCanvas = memo(function MapCanvas({
                         {nodes.map((node) => {
                             const assignedId = assignments[node.id]
                             const alliance = assignedId ? allianceById.get(assignedId) : null
+                            const captureStep = capturePlan[node.id]
                             const diff = isDiffActive ? diffByNodeId?.[node.id] : undefined
                             const prevAlliance = diff?.prevAllianceId
                                 ? allianceById.get(diff.prevAllianceId)
@@ -356,6 +365,28 @@ export const MapCanvas = memo(function MapCanvas({
                                         isSelected={isSelected}
                                         isDisconnected={isDisconnected}
                                     />
+                                    {captureStep && (
+                                        <g transform="translate(24, -24)" pointerEvents="none">
+                                            <circle
+                                                r={10.5}
+                                                fill={alliance ? alliance.color : '#38bdf8'}
+                                                stroke="#ffffff"
+                                                strokeWidth={1.6}
+                                            />
+                                            <text
+                                                y={3.5}
+                                                textAnchor="middle"
+                                                fill="#ffffff"
+                                                fontSize={captureStep.order >= 100 ? 7.5 : 9.5}
+                                                fontWeight={800}
+                                                paintOrder="stroke"
+                                                stroke="#050b16"
+                                                strokeWidth={2}
+                                            >
+                                                {captureStep.order}
+                                            </text>
+                                        </g>
+                                    )}
                                     {layers.showLabels && (
                                         <g pointerEvents="none">
                                             <text

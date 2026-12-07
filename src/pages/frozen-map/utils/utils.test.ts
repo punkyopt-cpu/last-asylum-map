@@ -132,6 +132,29 @@ describe('Frozen Era square map, Top-15, Diff & v3 validation', () => {
         )
         expect(badAlliance.ok).toBe(false)
 
+        // Валидный capturePlan (очерёдность + ивент)
+        const withQueue = validatePlanSnapshot(
+            {
+                version: 3,
+                activeDate: '2026-12-07',
+                days: [
+                    {
+                        date: '2026-12-07',
+                        label: 'Д1',
+                        assignments: {'royal-city': 'ally-1'},
+                        notes: {},
+                        capturePlan: {'royal-city': {order: 1, event: '20:00 МСК · Штурм RC'}},
+                    },
+                ],
+            },
+            true,
+        )
+        expect(withQueue.ok).toBe(true)
+        expect(withQueue.snapshot?.days[0].capturePlan['royal-city']).toEqual({
+            order: 1,
+            event: '20:00 МСК · Штурм RC',
+        })
+
         // Автомиграция v2 -> v3
         const migrated = parsePlanSnapshot({
             version: 2,
