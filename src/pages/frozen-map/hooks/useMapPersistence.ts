@@ -2,13 +2,14 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 
 import {type MapPlanRepository, mapPlanRepository} from '../model/repository'
 import {useMapStore} from '../model/useMapStore'
+import {validatePlanSnapshot} from '../model/validation'
 
 const POLL_INTERVAL_MS = 30_000
 
 /**
  * Синхронизирует состояние планировщика с репозиторием:
  * загрузка с GitHub/localStorage, автообновление по хешу (SHA/ETag) в режиме просмотра,
- * автосохранение черновика, публикация на GitHub и экспорт JSON.
+ * автосохранение черновика, публикация на GitHub, экспорт и верифицированный импорт JSON.
  */
 export function useMapPersistence(
     preferRemote = true,
@@ -71,10 +72,29 @@ export function useMapPersistence(
         const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
         link.href = url
-        link.download = `last-asylum-frozen-era-${new Date().toISOString().slice(0, 10)}.json`
+        link.download = `plan-${currentPlan.activeDate}.json`
         link.click()
         URL.revokeObjectURL(url)
     }, [])
+
+    const importJsonFile = useCallback(
+        async (file: File): Promise<{ok: boolean; errors: string[]}> => {
+            try {
+                const text = await file.text()
+                const parsed: unknown = JSON.parse(text)
+                const validation = validatePlanSnapshot(parsed, true)
+                if (!validation.ok || !validation.snapshot) {
+                    return {ok: false, errors: validation.errors}
+                }
+                hydrate(validation.snapshot)
+                await repository.save(validation.snapshot)
+                return {ok: true, errors: []}
+            } catch {
+                return {ok: false, errors: ['Некорректный синтаксис JSON-файла.']}
+            }
+        },
+        [hydrate, repository],
+    )
 
     const publishPlan = useCallback(
         async (token: string): Promise<{ok: boolean; error?: string}> => {
@@ -103,6 +123,7 @@ export function useMapPersistence(
     return {
         isPublishing,
         exportJson,
+        importJsonFile,
         publishPlan,
         resetPlan,
     }

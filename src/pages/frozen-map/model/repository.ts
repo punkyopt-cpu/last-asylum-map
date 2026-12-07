@@ -1,6 +1,9 @@
 import {APP_CONFIG} from '@/shared/config'
 
-import type {MapNodeOverride, MapPlanSnapshot, MapUnderlayConfig} from './types'
+import type {MapPlanSnapshot} from './types'
+import {createDefaultPlanSnapshot, parsePlanSnapshot, validatePlanSnapshot} from './validation'
+
+export {createDefaultPlanSnapshot, parsePlanSnapshot, validatePlanSnapshot} from './validation'
 
 /**
  * Интерфейс репозитория для чтения, локального черновика и публикации плана карты.
@@ -13,98 +16,8 @@ export interface MapPlanRepository {
     publish(snapshot: MapPlanSnapshot, token: string): Promise<void>
 }
 
-/**
- * Создаёт дефолтный пустой план распределения для Frozen Era (Сервер #43).
- */
-export function createDefaultPlanSnapshot(): MapPlanSnapshot {
-    return {
-        version: 2,
-        title: 'Сервер #43 — Распределение городов (Frozen Era)',
-        eraName: 'Frozen Era (Snow Realm)',
-        updatedAt: new Date().toISOString(),
-        assignments: {},
-        notes: {},
-        nodeOverrides: {},
-        underlay: {
-            imageDataUrl: null,
-            opacity: 0.75,
-            scale: 1,
-            offsetX: 0,
-            offsetY: 0,
-        },
-    }
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function parseUnderlay(raw: unknown): MapUnderlayConfig {
-    const fallback = createDefaultPlanSnapshot().underlay
-    if (!isRecord(raw)) return fallback
-    return {
-        imageDataUrl: typeof raw.imageDataUrl === 'string' ? raw.imageDataUrl : null,
-        opacity:
-            typeof raw.opacity === 'number'
-                ? Math.max(0, Math.min(1, raw.opacity))
-                : fallback.opacity,
-        scale:
-            typeof raw.scale === 'number' ? Math.max(0.5, Math.min(2, raw.scale)) : fallback.scale,
-        offsetX: typeof raw.offsetX === 'number' ? raw.offsetX : fallback.offsetX,
-        offsetY: typeof raw.offsetY === 'number' ? raw.offsetY : fallback.offsetY,
-    }
-}
-
-/**
- * Валидирует и безопасно преобразует внешние данные (из GitHub API, localStorage или JSON)
- * в типизированный снимок плана карты.
- */
-export function parsePlanSnapshot(raw: unknown): MapPlanSnapshot | null {
-    if (!isRecord(raw) || (raw.version !== 1 && raw.version !== 2)) return null
-
-    const assignments: Record<string, string> = {}
-    if (isRecord(raw.assignments)) {
-        for (const [key, value] of Object.entries(raw.assignments)) {
-            if (typeof value === 'string') assignments[key] = value
-        }
-    }
-
-    const notes: Record<string, string> = {}
-    if (isRecord(raw.notes)) {
-        for (const [key, value] of Object.entries(raw.notes)) {
-            if (typeof value === 'string') notes[key] = value
-        }
-    }
-
-    const nodeOverrides: Record<string, MapNodeOverride> = {}
-    if (isRecord(raw.nodeOverrides)) {
-        for (const [key, value] of Object.entries(raw.nodeOverrides)) {
-            if (!isRecord(value)) continue
-            const item: MapNodeOverride = {}
-            if (typeof value.name === 'string') item.name = value.name
-            if (typeof value.production === 'string') item.production = value.production
-            if (typeof value.requiredResistance === 'string') {
-                item.requiredResistance = value.requiredResistance
-            }
-            if (Object.keys(item).length > 0) {
-                nodeOverrides[key] = item
-            }
-        }
-    }
-
-    return {
-        version: 2,
-        title:
-            typeof raw.title === 'string'
-                ? raw.title
-                : 'Сервер #43 — Распределение городов (Frozen Era)',
-        eraName: typeof raw.eraName === 'string' ? raw.eraName : 'Frozen Era (Snow Realm)',
-        updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
-        assignments,
-        notes,
-        nodeOverrides,
-        underlay: parseUnderlay(raw.underlay),
-    }
 }
 
 function encodeUtf8Base64(text: string): string {
@@ -133,8 +46,7 @@ function getGitHubContentsUrl(): string {
 
 /**
  * Репозиторий поверх GitHub Contents API + локальный черновик в localStorage.
- * Публичная страница `/` читает актуальный `data/plan.json` из репозитория,
- * а редактор `/#/change` публикует обновления коммитом через Personal Access Token.
+ * Перед публикацией выполняет строгую верификацию схемы `plan.json` v3.
  */
 export class GitHubMapPlanRepository implements MapPlanRepository {
     private readonly storageKey: string
@@ -173,10 +85,7 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
                 headers,
             })
 
-            if (response.status === 304) {
-                return {changed: false, snapshot: null}
-            }
-            if (!response.ok) {
+            if (response.status === 304 || !response.ok) {
                 return {changed: false, snapshot: null}
             }
 
@@ -244,6 +153,16 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
             throw new Error('Укажите GitHub Personal Access Token.')
         }
 
+        const payloadSnapshot: MapPlanSnapshot = {
+            ...snapshot,
+            updatedAt: new Date().toISOString(),
+        }
+
+        const validation = validatePlanSnapshot(payloadSnapshot, true)
+        if (!validation.ok || !validation.snapshot) {
+            throw new Error(`Верификация plan.json не пройдена: ${validation.errors.join(' ')}`)
+        }
+
         const contentsUrl = getGitHubContentsUrl()
         let existingSha: string | undefined
 
@@ -264,14 +183,9 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
             throw new Error('Неверный токен или не хватает прав Contents (Read and write).')
         }
 
-        const payloadSnapshot: MapPlanSnapshot = {
-            ...snapshot,
-            updatedAt: new Date().toISOString(),
-        }
-
         const body: Record<string, unknown> = {
-            message: 'chore(карта): обновить распределение городов',
-            content: encodeUtf8Base64(`${JSON.stringify(payloadSnapshot, null, 2)}\n`),
+            message: `chore(карта): обновить распределение (${validation.snapshot.activeDate})`,
+            content: encodeUtf8Base64(`${JSON.stringify(validation.snapshot, null, 2)}\n`),
             branch: APP_CONFIG.github.branch,
         }
         if (existingSha) {
@@ -300,7 +214,7 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
             throw new Error(`Ошибка GitHub API (${putRes.status}).`)
         }
 
-        await this.save(payloadSnapshot)
+        await this.save(validation.snapshot)
     }
 }
 

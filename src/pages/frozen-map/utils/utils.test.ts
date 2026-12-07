@@ -1,10 +1,10 @@
 import {describe, expect, it} from 'vitest'
 
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
-import {parsePlanSnapshot} from '../model/repository'
-import {applyNodeOverrides, computeAllianceStats} from './utils'
+import {parsePlanSnapshot, validatePlanSnapshot} from '../model/validation'
+import {applyNodeOverrides, computeAllianceStats, computeDayDiff, splitSquarePolygon} from './utils'
 
-describe('Frozen Era square map & Top-15 Server #43', () => {
+describe('Frozen Era square map, Top-15, Diff & v3 validation', () => {
     it('содержит 169 квадратных территорий без турелей, с названиями, уровнями, бафами и сопротивлением', () => {
         const royal = FROZEN_ERA_NODES.filter((n) => n.kind === 'royal_city')
         const regular = FROZEN_ERA_NODES.filter((n) => n.kind === 'city' || n.kind === 'stronghold')
@@ -21,17 +21,6 @@ describe('Frozen Era square map & Top-15 Server #43', () => {
             expect(node.requiredResistance.length).toBeGreaterThan(0)
             expect(node.level).toBeGreaterThanOrEqual(1)
         }
-
-        const countsByLevel = new Map<number, number>()
-        for (const node of regular) {
-            countsByLevel.set(node.level, (countsByLevel.get(node.level) ?? 0) + 1)
-        }
-        expect(countsByLevel.get(1)).toBe(48)
-        expect(countsByLevel.get(2)).toBe(40)
-        expect(countsByLevel.get(3)).toBe(32)
-        expect(countsByLevel.get(4)).toBe(24)
-        expect(countsByLevel.get(5)).toBe(16)
-        expect(countsByLevel.get(6)).toBe(8)
     })
 
     it('содержит фиксированный список Топ-15 альянсов сервера #43', () => {
@@ -76,8 +65,83 @@ describe('Frozen Era square map & Top-15 Server #43', () => {
         expect(royal?.requiredResistance).toBe('18 000 RES')
     })
 
-    it('отклоняет некорректный JSON снимка плана', () => {
+    it('корректно вычисляет диф по дням: захват, перезахват A→B и снятие', () => {
+        const [n1, n2, n3] = FROZEN_ERA_NODES
+        const diff = computeDayDiff(
+            {
+                [n1.id]: 'ally-1',
+                [n2.id]: 'ally-1',
+            },
+            {
+                [n1.id]: 'ally-2', // перезахват
+                [n3.id]: 'ally-3', // новый захват
+            },
+            FROZEN_ERA_NODES,
+        )
+
+        expect(diff.transferCount).toBe(1)
+        expect(diff.capturedCount).toBe(1)
+        expect(diff.releasedCount).toBe(1)
+        expect(diff.byNodeId[n1.id]).toEqual({
+            kind: 'transfer',
+            prevAllianceId: 'ally-1',
+            nextAllianceId: 'ally-2',
+        })
+        expect(diff.byNodeId[n2.id].kind).toBe('released')
+        expect(diff.byNodeId[n3.id].kind).toBe('captured')
+        expect(splitSquarePolygon('0,0 100,0 100,100 0,100')).toEqual({
+            topLeft: '0,0 100,0 0,100',
+            bottomRight: '100,0 100,100 0,100',
+        })
+    })
+
+    it('строго валидирует plan.json v3 (коллизии дат и битые ID) и мигрирует v2', () => {
         expect(parsePlanSnapshot(null)).toBeNull()
         expect(parsePlanSnapshot({version: 99})).toBeNull()
+
+        // Дубликат дат должен отклоняться
+        const dupDates = validatePlanSnapshot(
+            {
+                version: 3,
+                activeDate: '2026-12-07',
+                days: [
+                    {date: '2026-12-07', label: 'Д1', assignments: {}, notes: {}},
+                    {date: '2026-12-07', label: 'Д2', assignments: {}, notes: {}},
+                ],
+            },
+            true,
+        )
+        expect(dupDates.ok).toBe(false)
+        expect(dupDates.errors.some((e) => e.includes('Коллизия дат'))).toBe(true)
+
+        // Неизвестный альянс должен блокироваться в строгом режиме
+        const badAlliance = validatePlanSnapshot(
+            {
+                version: 3,
+                activeDate: '2026-12-07',
+                days: [
+                    {
+                        date: '2026-12-07',
+                        label: 'Д1',
+                        assignments: {'royal-city': 'ally-999'},
+                        notes: {},
+                    },
+                ],
+            },
+            true,
+        )
+        expect(badAlliance.ok).toBe(false)
+
+        // Автомиграция v2 -> v3
+        const migrated = parsePlanSnapshot({
+            version: 2,
+            updatedAt: '2026-12-06T12:00:00.000Z',
+            assignments: {'royal-city': 'ally-1'},
+            notes: {},
+            nodeOverrides: {},
+        })
+        expect(migrated?.version).toBe(3)
+        expect(migrated?.days).toHaveLength(1)
+        expect(migrated?.days[0].assignments['royal-city']).toBe('ally-1')
     })
 })

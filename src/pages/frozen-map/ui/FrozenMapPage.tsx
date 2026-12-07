@@ -10,7 +10,14 @@ import {useMapPersistence} from '../hooks/useMapPersistence'
 import {useMapViewport} from '../hooks/useMapViewport'
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
 import {useMapStore} from '../model/useMapStore'
-import {applyNodeOverrides, computeAllianceStats, matchesNodeFilters} from '../utils/utils'
+import {
+    applyNodeOverrides,
+    computeAllianceStats,
+    computeDayDiff,
+    getActiveDayPlan,
+    getPreviousDayPlan,
+    matchesNodeFilters,
+} from '../utils/utils'
 import {AllianceSidebar} from './AllianceSidebar'
 import {CitiesSidebar} from './CitiesSidebar'
 import {CityModal} from './CityModal'
@@ -27,7 +34,8 @@ interface FrozenMapPageProps {
 
 /**
  * Главная страница планировщика распределения городов для Frozen Era (Сервер #43).
- * На `/` работает в режиме просмотра из GitHub `data/plan.json`, на `/#/change` — редактор с публикацией.
+ * Поддерживает версионность по дням, режим Diff (было/стало с перезахватом A→B),
+ * верифицированный импорт JSON и публикацию в GitHub.
  */
 export function FrozenMapPage({
     initialReadOnly = false,
@@ -36,6 +44,7 @@ export function FrozenMapPage({
     const svgRef = useRef<SVGSVGElement | null>(null)
     const [underlayOpen, setUnderlayOpen] = useState(false)
     const [publishOpen, setPublishOpen] = useState(false)
+    const [importFeedback, setImportFeedback] = useState<{ok: boolean; text: string} | null>(null)
 
     const status = useMapStore((s) => s.status)
     const errorMessage = useMapStore((s) => s.errorMessage)
@@ -43,6 +52,7 @@ export function FrozenMapPage({
     const tooltipNodeId = useMapStore((s) => s.tooltipNodeId)
     const modalNodeId = useMapStore((s) => s.modalNodeId)
     const readOnly = useMapStore((s) => s.readOnly)
+    const showDiff = useMapStore((s) => s.showDiff)
     const filters = useMapStore((s) => s.filters)
     const layers = useMapStore((s) => s.layers)
 
@@ -50,6 +60,10 @@ export function FrozenMapPage({
     const setTooltipNodeId = useMapStore((s) => s.setTooltipNodeId)
     const setModalNodeId = useMapStore((s) => s.setModalNodeId)
     const setReadOnly = useMapStore((s) => s.setReadOnly)
+    const setShowDiff = useMapStore((s) => s.setShowDiff)
+    const setActiveDate = useMapStore((s) => s.setActiveDate)
+    const addNextDay = useMapStore((s) => s.addNextDay)
+    const removeActiveDay = useMapStore((s) => s.removeActiveDay)
     const assignNode = useMapStore((s) => s.assignNode)
     const setNodeNote = useMapStore((s) => s.setNodeNote)
     const updateNodeOverride = useMapStore((s) => s.updateNodeOverride)
@@ -64,7 +78,8 @@ export function FrozenMapPage({
         setReadOnly(initialReadOnly)
     }, [initialReadOnly, setReadOnly])
 
-    const {isPublishing, exportJson, publishPlan, resetPlan} = useMapPersistence(lockedReadOnly)
+    const {isPublishing, exportJson, importJsonFile, publishPlan, resetPlan} =
+        useMapPersistence(lockedReadOnly)
     const {
         viewport,
         zoomIn,
@@ -82,9 +97,17 @@ export function FrozenMapPage({
         [plan.nodeOverrides],
     )
 
+    const activeDay = useMemo(() => getActiveDayPlan(plan), [plan])
+    const prevDay = useMemo(() => getPreviousDayPlan(plan), [plan])
+
+    const dayDiff = useMemo(() => {
+        if (!prevDay) return null
+        return computeDayDiff(prevDay.assignments, activeDay.assignments, effectiveNodes)
+    }, [activeDay.assignments, effectiveNodes, prevDay])
+
     const statsByAlliance = useMemo(
-        () => computeAllianceStats(TOP_15_ALLIANCES, effectiveNodes, plan.assignments),
-        [effectiveNodes, plan.assignments],
+        () => computeAllianceStats(TOP_15_ALLIANCES, effectiveNodes, activeDay.assignments),
+        [activeDay.assignments, effectiveNodes],
     )
 
     const disconnectedNodeIds = useMemo(() => {
@@ -100,12 +123,12 @@ export function FrozenMapPage({
     const visibleNodeIds = useMemo(() => {
         const set = new Set<string>()
         for (const node of effectiveNodes) {
-            if (matchesNodeFilters(node, filters, plan.assignments)) {
+            if (matchesNodeFilters(node, filters, activeDay.assignments)) {
                 set.add(node.id)
             }
         }
         return set
-    }, [effectiveNodes, filters, plan.assignments])
+    }, [activeDay.assignments, effectiveNodes, filters])
 
     const tooltipNode = useMemo(
         () => effectiveNodes.find((node) => node.id === tooltipNodeId) ?? null,
@@ -114,17 +137,25 @@ export function FrozenMapPage({
 
     const tooltipAlliance = useMemo(() => {
         if (!tooltipNode) return null
-        const allianceId = plan.assignments[tooltipNode.id]
+        const allianceId = activeDay.assignments[tooltipNode.id]
         if (!allianceId) return null
         return TOP_15_ALLIANCES.find((a) => a.id === allianceId) ?? null
-    }, [plan.assignments, tooltipNode])
+    }, [activeDay.assignments, tooltipNode])
+
+    const tooltipDiffEntry =
+        tooltipNode && showDiff && dayDiff ? (dayDiff.byNodeId[tooltipNode.id] ?? null) : null
+
+    const tooltipPrevAlliance = useMemo(() => {
+        if (!tooltipDiffEntry?.prevAllianceId) return null
+        return TOP_15_ALLIANCES.find((a) => a.id === tooltipDiffEntry.prevAllianceId) ?? null
+    }, [tooltipDiffEntry])
 
     const modalNode = useMemo(
         () => effectiveNodes.find((node) => node.id === modalNodeId) ?? null,
         [effectiveNodes, modalNodeId],
     )
 
-    const assignedCount = Object.keys(plan.assignments).length
+    const assignedCount = Object.keys(activeDay.assignments).length
 
     const handleSaveCity = useCallback(
         (nodeId: string, allianceId: string | null, note: string) => {
@@ -132,6 +163,22 @@ export function FrozenMapPage({
             setNodeNote(nodeId, note)
         },
         [assignNode, setNodeNote],
+    )
+
+    const handleImportJson = useCallback(
+        async (file: File) => {
+            const result = await importJsonFile(file)
+            if (result.ok) {
+                setImportFeedback({ok: true, text: 'plan.json проверен и успешно загружен.'})
+            } else {
+                setImportFeedback({
+                    ok: false,
+                    text: `Ошибка верификации: ${result.errors.slice(0, 2).join(' ')}`,
+                })
+            }
+            window.setTimeout(() => setImportFeedback(null), 6000)
+        },
+        [importJsonFile],
     )
 
     if (status === 'loading') {
@@ -155,37 +202,40 @@ export function FrozenMapPage({
     }
 
     return (
-        <div className="bg-background flex h-screen flex-col gap-2.5 overflow-hidden p-3">
+        <div className="bg-background flex h-screen flex-col gap-2 overflow-hidden p-2.5">
             <header className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-2.5">
-                    <div className="bg-primary/15 text-primary flex size-8 items-center justify-center rounded-lg">
-                        <Snowflake className="size-5" />
+                <div className="flex items-center gap-2">
+                    <div className="bg-primary/15 text-primary flex size-7 items-center justify-center rounded-lg">
+                        <Snowflake className="size-4" />
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Input
-                            value={plan.title}
-                            disabled={readOnly}
-                            onChange={(e) => setTitle(e.target.value)}
-                            aria-label="Название плана карты"
-                            className="hover:border-border focus-visible:border-ring h-8 w-80 border-transparent bg-transparent px-1.5 text-sm font-semibold"
-                        />
-                        <Badge variant="outline" className="text-xs">
-                            Квадратная карта · 169 территорий
-                        </Badge>
-                    </div>
+                    <Input
+                        value={plan.title}
+                        disabled={readOnly}
+                        onChange={(e) => setTitle(e.target.value)}
+                        aria-label="Название плана карты"
+                        className="hover:border-border focus-visible:border-ring h-7 w-72 border-transparent bg-transparent px-1.5 text-sm font-semibold"
+                    />
+                    <Badge variant="outline" className="text-xs">
+                        {activeDay.date} · {activeDay.label}
+                    </Badge>
                 </div>
 
-                <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                     <span>
                         Назначено: <strong className="text-foreground">{assignedCount}</strong> /{' '}
-                        {FROZEN_ERA_NODES.length}
-                    </span>
-                    <span className="hidden sm:inline">
-                        · Кликните по городу для выбора альянса
+                        {effectiveNodes.length}
                     </span>
                     {exportError && (
-                        <Badge variant="secondary" className="text-xs">
+                        <Badge variant="destructive" className="text-xs">
                             {exportError}
+                        </Badge>
+                    )}
+                    {importFeedback && (
+                        <Badge
+                            variant={importFeedback.ok ? 'secondary' : 'destructive'}
+                            className="text-xs"
+                        >
+                            {importFeedback.text}
                         </Badge>
                     )}
                 </div>
@@ -195,11 +245,28 @@ export function FrozenMapPage({
                 readOnly={readOnly}
                 lockedReadOnly={lockedReadOnly}
                 zoom={viewport.zoom}
+                days={plan.days}
+                activeDate={activeDay.date}
+                hasPreviousDay={Boolean(prevDay)}
+                showDiff={showDiff}
+                diffCounts={
+                    dayDiff
+                        ? {
+                              captured: dayDiff.capturedCount,
+                              transfer: dayDiff.transferCount,
+                              released: dayDiff.releasedCount,
+                          }
+                        : null
+                }
                 filters={filters}
                 layers={layers}
                 isExporting={isExporting}
                 hasUnderlay={Boolean(plan.underlay.imageDataUrl)}
                 onReadOnlyChange={setReadOnly}
+                onSelectDate={setActiveDate}
+                onAddNextDay={() => addNextDay()}
+                onRemoveActiveDay={removeActiveDay}
+                onShowDiffChange={setShowDiff}
                 onZoomIn={zoomIn}
                 onZoomOut={zoomOut}
                 onResetViewport={resetViewport}
@@ -207,12 +274,13 @@ export function FrozenMapPage({
                 onToggleLayer={toggleLayer}
                 onOpenUnderlay={() => setUnderlayOpen(true)}
                 onOpenPublish={() => setPublishOpen(true)}
-                onExportPng={() => void exportPng()}
+                onExportPng={() => void exportPng(`last-asylum-${activeDay.date}`)}
                 onExportJson={exportJson}
+                onImportJson={(file) => void handleImportJson(file)}
                 onClearAssignments={clearAllAssignments}
             />
 
-            <main className="flex min-h-0 flex-1 gap-2.5">
+            <main className="flex min-h-0 flex-1 gap-2">
                 <AllianceSidebar
                     alliances={TOP_15_ALLIANCES}
                     statsByAlliance={statsByAlliance}
@@ -224,12 +292,15 @@ export function FrozenMapPage({
                     <MapCanvas
                         svgRef={svgRef}
                         title={plan.title}
+                        activeDateLabel={`${activeDay.date} · ${activeDay.label}`}
                         nodes={effectiveNodes}
                         visibleNodeIds={visibleNodeIds}
                         alliances={TOP_15_ALLIANCES}
-                        assignments={plan.assignments}
+                        assignments={activeDay.assignments}
                         disconnectedNodeIds={disconnectedNodeIds}
                         selectedNodeId={tooltipNodeId ?? modalNodeId}
+                        showDiff={showDiff}
+                        diffByNodeId={dayDiff?.byNodeId ?? null}
                         layers={layers}
                         underlay={plan.underlay}
                         viewport={viewport}
@@ -243,7 +314,9 @@ export function FrozenMapPage({
                         <CityTooltipCard
                             node={tooltipNode}
                             alliance={tooltipAlliance}
-                            note={plan.notes[tooltipNode.id] ?? ''}
+                            prevAlliance={tooltipPrevAlliance}
+                            diffEntry={tooltipDiffEntry}
+                            note={activeDay.notes[tooltipNode.id] ?? ''}
                             readOnly={readOnly}
                             onEdit={() => setModalNodeId(tooltipNode.id)}
                             onClose={() => setTooltipNodeId(null)}
@@ -254,7 +327,7 @@ export function FrozenMapPage({
                 <CitiesSidebar
                     nodes={effectiveNodes}
                     alliances={TOP_15_ALLIANCES}
-                    assignments={plan.assignments}
+                    assignments={activeDay.assignments}
                     overrides={plan.nodeOverrides}
                     selectedNodeId={tooltipNodeId ?? modalNodeId}
                     readOnly={readOnly}
@@ -273,8 +346,10 @@ export function FrozenMapPage({
                 key={modalNode?.id ?? 'closed'}
                 node={modalNode}
                 alliances={TOP_15_ALLIANCES}
-                assignedAllianceId={modalNode ? (plan.assignments[modalNode.id] ?? null) : null}
-                note={modalNode ? (plan.notes[modalNode.id] ?? '') : ''}
+                assignedAllianceId={
+                    modalNode ? (activeDay.assignments[modalNode.id] ?? null) : null
+                }
+                note={modalNode ? (activeDay.notes[modalNode.id] ?? '') : ''}
                 readOnly={readOnly}
                 onClose={() => setModalNodeId(null)}
                 onSave={handleSaveCity}

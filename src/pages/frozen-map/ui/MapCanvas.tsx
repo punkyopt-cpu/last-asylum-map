@@ -2,20 +2,23 @@ import {memo, useMemo} from 'react'
 import type {PointerEvent, RefObject, WheelEvent} from 'react'
 
 import type {MapViewport} from '../hooks/useMapViewport'
-import type {Alliance, MapNode, MapUnderlayConfig} from '../model/types'
+import type {Alliance, MapNode, MapUnderlayConfig, NodeDiffEntry} from '../model/types'
 import type {MapLayers} from '../model/useMapStore'
-import {buildUniqueEdges, formatNodeLevel} from '../utils/utils'
+import {buildUniqueEdges, formatNodeLevel, splitSquarePolygon} from '../utils/utils'
 import {MapNodeIcon} from './MapIcons'
 
 interface MapCanvasProps {
     svgRef: RefObject<SVGSVGElement | null>
     title: string
+    activeDateLabel: string
     nodes: readonly MapNode[]
     visibleNodeIds: ReadonlySet<string>
     alliances: readonly Alliance[]
     assignments: Record<string, string>
     disconnectedNodeIds: ReadonlySet<string>
     selectedNodeId: string | null
+    showDiff: boolean
+    diffByNodeId: Record<string, NodeDiffEntry> | null
     layers: MapLayers
     underlay: MapUnderlayConfig
     viewport: MapViewport
@@ -27,18 +30,22 @@ interface MapCanvasProps {
 }
 
 /**
- * Интерактивная квадратная карта Frozen Era с чётким делением на 169 территорий:
- * каждая территория кликабельна, при выборе альянса обрамляется и подсвечивается его цветом.
+ * Интерактивная квадратная карта Frozen Era (13×13 = 169 территорий).
+ * В режиме Diff показывает новые захваты (+TAG), снятия (−TAG) и перезахваты (диагональный
+ * сплит A→B с жирной рамкой нового владельца B).
  */
 export const MapCanvas = memo(function MapCanvas({
     svgRef,
     title,
+    activeDateLabel,
     nodes,
     visibleNodeIds,
     alliances,
     assignments,
     disconnectedNodeIds,
     selectedNodeId,
+    showDiff,
+    diffByNodeId,
     layers,
     underlay,
     viewport,
@@ -64,6 +71,7 @@ export const MapCanvas = memo(function MapCanvas({
         return alliances.filter((a) => usedIds.has(a.id))
     }, [alliances, assignments])
 
+    const isDiffActive = Boolean(showDiff && diffByNodeId)
     const transform = `translate(${500 + viewport.panX * viewport.zoom}, ${500 + viewport.panY * viewport.zoom}) scale(${viewport.zoom}) translate(-500, -500)`
 
     return (
@@ -80,6 +88,19 @@ export const MapCanvas = memo(function MapCanvas({
                 role="img"
                 aria-label="Квадратная карта распределения территорий Frozen Era"
             >
+                <defs>
+                    <pattern
+                        id="releasedHatch"
+                        width="8"
+                        height="8"
+                        patternTransform="rotate(45 0 0)"
+                        patternUnits="userSpaceOnUse"
+                    >
+                        <rect width="8" height="8" fill="#0d1728" />
+                        <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" strokeWidth="2.5" />
+                    </pattern>
+                </defs>
+
                 <rect x="0" y="0" width="1000" height="1000" fill="#081120" />
 
                 <g data-export-viewport="true" transform={transform}>
@@ -95,11 +116,15 @@ export const MapCanvas = memo(function MapCanvas({
                         />
                     )}
 
-                    {/* Слой 1: Чёткие полигоны всех 169 территорий квадратной карты */}
+                    {/* Слой 1: Чёткие квадратные полигоны 169 территорий + визуализация Diff */}
                     <g>
                         {territoryNodes.map((node) => {
                             const assignedId = assignments[node.id]
                             const alliance = assignedId ? allianceById.get(assignedId) : null
+                            const diff = isDiffActive ? diffByNodeId?.[node.id] : undefined
+                            const prevAlliance = diff?.prevAllianceId
+                                ? allianceById.get(diff.prevAllianceId)
+                                : null
                             const isVisible = visibleNodeIds.has(node.id)
                             const isSelected = selectedNodeId === node.id
 
@@ -110,30 +135,106 @@ export const MapCanvas = memo(function MapCanvas({
                                       ? '#0d1a2e'
                                       : '#11223a'
 
+                            // Режим перезахвата (A -> B): диагональный сплит квадрата + жирная рамка нового владельца B
+                            if (diff?.kind === 'transfer' && prevAlliance && alliance) {
+                                const halves = splitSquarePolygon(node.territoryPolygon)
+                                return (
+                                    <g
+                                        key={`terr-${node.id}`}
+                                        data-map-node="true"
+                                        data-node-id={node.id}
+                                        opacity={isVisible ? 1 : 0.15}
+                                        className="cursor-pointer"
+                                        onClick={(e) => {
+                                            e.stopPropagation()
+                                            onNodeClick(node.id)
+                                        }}
+                                    >
+                                        <title>
+                                            {`${node.name} (${formatNodeLevel(node.level)})\nПЕРЕЗАХВАТ: [${prevAlliance.tag}] → [${alliance.tag}] (захватывает ${alliance.name})`}
+                                        </title>
+                                        {halves && (
+                                            <>
+                                                <polygon
+                                                    points={halves.topLeft}
+                                                    fill={prevAlliance.color}
+                                                    fillOpacity={0.28}
+                                                />
+                                                <polygon
+                                                    points={halves.bottomRight}
+                                                    fill={alliance.color}
+                                                    fillOpacity={0.62}
+                                                />
+                                            </>
+                                        )}
+                                        <polygon
+                                            points={node.territoryPolygon}
+                                            fill="none"
+                                            stroke={isSelected ? '#ffffff' : alliance.color}
+                                            strokeWidth={isSelected ? 4 : 3.6}
+                                            strokeLinejoin="round"
+                                        />
+                                    </g>
+                                )
+                            }
+
+                            const isDimmedByDiff = isDiffActive && diff?.kind === 'unchanged'
+                            const isReleased = diff?.kind === 'released'
+                            const isCaptured = diff?.kind === 'captured'
+
+                            const fill = isReleased
+                                ? 'url(#releasedHatch)'
+                                : alliance
+                                  ? alliance.color
+                                  : neutralFill
+
+                            const fillOpacity = !isVisible
+                                ? 0.1
+                                : isDimmedByDiff
+                                  ? alliance
+                                      ? 0.12
+                                      : 0.45
+                                  : isCaptured
+                                    ? 0.48
+                                    : isReleased
+                                      ? 0.85
+                                      : alliance
+                                        ? 0.28
+                                        : underlay.imageDataUrl && layers.showUnderlay
+                                          ? 0.22
+                                          : 0.9
+
+                            const stroke = isSelected
+                                ? '#ffffff'
+                                : isReleased && prevAlliance
+                                  ? prevAlliance.color
+                                  : alliance
+                                    ? alliance.color
+                                    : '#2c415e'
+
+                            const strokeWidth = isSelected
+                                ? 3.5
+                                : isCaptured
+                                  ? 3.4
+                                  : isReleased
+                                    ? 2.2
+                                    : isDimmedByDiff
+                                      ? 0.9
+                                      : alliance
+                                        ? 2.6
+                                        : 1.1
+
                             return (
                                 <polygon
                                     key={`terr-${node.id}`}
                                     data-map-node="true"
                                     data-node-id={node.id}
                                     points={node.territoryPolygon}
-                                    fill={alliance ? alliance.color : neutralFill}
-                                    fillOpacity={
-                                        !isVisible
-                                            ? 0.1
-                                            : alliance
-                                              ? 0.28
-                                              : underlay.imageDataUrl && layers.showUnderlay
-                                                ? 0.22
-                                                : 0.9
-                                    }
-                                    stroke={
-                                        isSelected
-                                            ? '#ffffff'
-                                            : alliance
-                                              ? alliance.color
-                                              : '#2c415e'
-                                    }
-                                    strokeWidth={isSelected ? 3.5 : alliance ? 2.6 : 1.1}
+                                    fill={fill}
+                                    fillOpacity={fillOpacity}
+                                    stroke={stroke}
+                                    strokeWidth={strokeWidth}
+                                    strokeDasharray={isReleased ? '5 3' : undefined}
                                     strokeLinejoin="round"
                                     className="cursor-pointer transition-opacity hover:brightness-125"
                                     onClick={(e) => {
@@ -161,7 +262,7 @@ export const MapCanvas = memo(function MapCanvas({
                                     width={half * 2}
                                     height={half * 2}
                                     stroke={idx === 6 ? '#fbbf24' : '#475569'}
-                                    strokeOpacity={idx === 6 ? 0.85 : 0.6}
+                                    strokeOpacity={idx === 6 ? 0.85 : 0.55}
                                     strokeWidth={idx === 0 || idx === 6 ? 2 : 1.1}
                                 />
                             )
@@ -197,9 +298,14 @@ export const MapCanvas = memo(function MapCanvas({
                         {nodes.map((node) => {
                             const assignedId = assignments[node.id]
                             const alliance = assignedId ? allianceById.get(assignedId) : null
+                            const diff = isDiffActive ? diffByNodeId?.[node.id] : undefined
+                            const prevAlliance = diff?.prevAllianceId
+                                ? allianceById.get(diff.prevAllianceId)
+                                : null
                             const isVisible = visibleNodeIds.has(node.id)
                             const isSelected = selectedNodeId === node.id
                             const isDisconnected = disconnectedNodeIds.has(node.id)
+                            const isDimmedByDiff = isDiffActive && diff?.kind === 'unchanged'
 
                             const fillColor = alliance
                                 ? alliance.color
@@ -215,13 +321,24 @@ export const MapCanvas = memo(function MapCanvas({
                                   ? '#fbbf24'
                                   : '#94a3b8'
 
+                            const primaryLabel =
+                                diff?.kind === 'transfer' && prevAlliance && alliance
+                                    ? `${prevAlliance.tag}→${alliance.tag}`
+                                    : diff?.kind === 'captured' && alliance
+                                      ? `+${alliance.tag}`
+                                      : diff?.kind === 'released' && prevAlliance
+                                        ? `−${prevAlliance.tag}`
+                                        : alliance
+                                          ? `[${alliance.tag}] ${formatNodeLevel(node.level)}`
+                                          : formatNodeLevel(node.level)
+
                             return (
                                 <g
                                     key={node.id}
                                     data-map-node="true"
                                     data-node-id={node.id}
                                     transform={`translate(${node.x}, ${node.y})`}
-                                    opacity={isVisible ? 1 : 0.16}
+                                    opacity={!isVisible ? 0.16 : isDimmedByDiff ? 0.42 : 1}
                                     className="cursor-pointer"
                                     onClick={(e) => {
                                         e.stopPropagation()
@@ -250,7 +367,17 @@ export const MapCanvas = memo(function MapCanvas({
                                                           : 15.5
                                                 }
                                                 textAnchor="middle"
-                                                fill={alliance ? '#ffffff' : '#cbd5e1'}
+                                                fill={
+                                                    diff?.kind === 'transfer'
+                                                        ? '#fef08a'
+                                                        : diff?.kind === 'captured'
+                                                          ? '#86efac'
+                                                          : diff?.kind === 'released'
+                                                            ? '#fca5a5'
+                                                            : alliance
+                                                              ? '#ffffff'
+                                                              : '#cbd5e1'
+                                                }
                                                 fontSize={
                                                     node.kind === 'royal_city'
                                                         ? 11
@@ -258,14 +385,18 @@ export const MapCanvas = memo(function MapCanvas({
                                                           ? 8.5
                                                           : 7
                                                 }
-                                                fontWeight={alliance || node.level >= 5 ? 700 : 500}
+                                                fontWeight={
+                                                    alliance ||
+                                                    node.level >= 5 ||
+                                                    (diff && diff.kind !== 'unchanged')
+                                                        ? 700
+                                                        : 500
+                                                }
                                                 paintOrder="stroke"
                                                 stroke="#050b16"
                                                 strokeWidth={2.4}
                                             >
-                                                {alliance
-                                                    ? `[${alliance.tag}] ${formatNodeLevel(node.level)}`
-                                                    : formatNodeLevel(node.level)}
+                                                {primaryLabel}
                                             </text>
                                             {(node.level >= 5 || viewport.zoom >= 1.5) && (
                                                 <text
@@ -294,31 +425,52 @@ export const MapCanvas = memo(function MapCanvas({
                     </g>
                 </g>
 
-                {/* Легенда для PNG-экспорта (показываем назначенные альянсы) */}
-                {layers.showLegend && assignedAlliances.length > 0 && (
+                {/* Легенда для PNG-экспорта */}
+                {layers.showLegend && (
                     <g transform="translate(14, 14)" pointerEvents="none">
                         <rect
                             x="0"
                             y="0"
-                            width="226"
-                            height={30 + assignedAlliances.length * 18 + 10}
+                            width="238"
+                            height={
+                                44 + assignedAlliances.length * 18 + (isDiffActive ? 42 : 0) + 8
+                            }
                             rx="8"
                             fill="#060d19"
                             fillOpacity="0.9"
                             stroke="#1e293b"
                             strokeWidth="1.2"
                         />
-                        <text x="10" y="19" fill="#f8fafc" fontSize="10.5" fontWeight="700">
+                        <text x="10" y="18" fill="#f8fafc" fontSize="10.5" fontWeight="700">
                             {title.slice(0, 32)}
                         </text>
+                        <text x="10" y="33" fill="#38bdf8" fontSize="9.5" fontWeight="600">
+                            {activeDateLabel}
+                            {isDiffActive ? ' · Режим Diff' : ''}
+                        </text>
                         {assignedAlliances.map((alliance, idx) => (
-                            <g key={alliance.id} transform={`translate(10, ${32 + idx * 18})`}>
+                            <g key={alliance.id} transform={`translate(10, ${44 + idx * 18})`}>
                                 <rect width="11" height="11" rx="2.5" fill={alliance.color} />
                                 <text x="16" y="9.5" fill="#e2e8f0" fontSize="10" fontWeight="600">
                                     #{alliance.rank} [{alliance.tag}] {alliance.name.slice(0, 16)}
                                 </text>
                             </g>
                         ))}
+                        {isDiffActive && (
+                            <g
+                                transform={`translate(10, ${48 + assignedAlliances.length * 18})`}
+                                fontSize="9"
+                                fill="#cbd5e1"
+                            >
+                                <text y="8">+TAG — новый захват</text>
+                                <text y="21" fill="#fef08a">
+                                    A→B + рамка B — перезахват (берёт B)
+                                </text>
+                                <text y="34" fill="#fca5a5">
+                                    −TAG (штрих) — освобождение
+                                </text>
+                            </g>
+                        )}
                     </g>
                 )}
 

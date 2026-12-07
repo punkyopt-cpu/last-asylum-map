@@ -58,7 +58,7 @@ export interface MapUnderlayConfig {
 }
 
 /**
- * Пользовательские правки параметров конкретного города (сохраняются локально).
+ * Пользовательские правки параметров конкретного города (сохраняются локально и в plan.json).
  */
 export interface MapNodeOverride {
     name?: string
@@ -67,17 +67,45 @@ export interface MapNodeOverride {
 }
 
 /**
- * Полное состояние плана распределения городов для сохранения и экспорта.
+ * Снимок распределения городов на конкретный день / этап ивента.
  */
-export interface MapPlanSnapshot {
-    version: 2
-    title: string
-    eraName: string
-    updatedAt: string
+export interface MapDayPlan {
+    /** Дата этапа в формате YYYY-MM-DD */
+    date: string
+    /** Название этапа (например, «День 1 · Старт») */
+    label: string
     /** Отображение nodeId -> allianceId */
     assignments: Record<string, string>
     /** Отображение nodeId -> заметка офицера */
     notes: Record<string, string>
+}
+
+/**
+ * Тип изменения территории между предыдущим и текущим днём в режиме Diff.
+ */
+export type NodeDiffKind = 'unchanged' | 'captured' | 'released' | 'transfer'
+
+/**
+ * Результат сравнения владения конкретным узлом между двумя днями.
+ */
+export interface NodeDiffEntry {
+    kind: NodeDiffKind
+    prevAllianceId: string | null
+    nextAllianceId: string | null
+}
+
+/**
+ * Полное состояние плана распределения городов (версия 3 с историей по дням).
+ */
+export interface MapPlanSnapshot {
+    version: 3
+    title: string
+    eraName: string
+    updatedAt: string
+    /** Текущий активный день (YYYY-MM-DD), должен существовать в days */
+    activeDate: string
+    /** Упорядоченный список дней плана (минимум 1) */
+    days: MapDayPlan[]
     /** Пользовательские правки названия, бафа и сопротивления по nodeId */
     nodeOverrides: Record<string, MapNodeOverride>
     underlay: MapUnderlayConfig

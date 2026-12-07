@@ -1,8 +1,8 @@
 import {create} from 'zustand'
 
-import {createDefaultPlanSnapshot} from './repository'
 import type {
     MapDataStatus,
+    MapDayPlan,
     MapNodeKind,
     MapNodeLevel,
     MapNodeOverride,
@@ -10,6 +10,7 @@ import type {
     MapSector,
     MapUnderlayConfig,
 } from './types'
+import {addDaysIso, createDefaultPlanSnapshot} from './validation'
 
 export interface MapFilters {
     search: string
@@ -36,6 +37,7 @@ interface FrozenMapState {
     /** ID города, открытого в модалке выбора альянса */
     modalNodeId: string | null
     readOnly: boolean
+    showDiff: boolean
     filters: MapFilters
     layers: MapLayers
 
@@ -45,6 +47,11 @@ interface FrozenMapState {
     setTooltipNodeId: (nodeId: string | null) => void
     setModalNodeId: (nodeId: string | null) => void
     setReadOnly: (readOnly: boolean) => void
+    setShowDiff: (showDiff: boolean) => void
+
+    setActiveDate: (date: string) => void
+    addNextDay: (customDate?: string, customLabel?: string) => void
+    removeActiveDay: () => void
 
     assignNode: (nodeId: string, allianceId: string | null) => void
     setNodeNote: (nodeId: string, note: string) => void
@@ -76,8 +83,20 @@ const DEFAULT_LAYERS: MapLayers = {
     showLegend: true,
 }
 
+function updateActiveDay(
+    plan: MapPlanSnapshot,
+    updater: (day: MapDayPlan) => MapDayPlan,
+): MapPlanSnapshot {
+    const nextDays = plan.days.map((day) => (day.date === plan.activeDate ? updater(day) : day))
+    return {
+        ...plan,
+        days: nextDays,
+        updatedAt: new Date().toISOString(),
+    }
+}
+
 /**
- * Zustand store планировщика карты Frozen Era (Сервер #43, фиксированный Топ-15).
+ * Zustand store планировщика карты Frozen Era (Сервер #43, v3 с версионностью по дням и Diff).
  */
 export const useMapStore = create<FrozenMapState>((set) => ({
     status: 'loading',
@@ -86,6 +105,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
     tooltipNodeId: null,
     modalNodeId: null,
     readOnly: false,
+    showDiff: false,
     filters: DEFAULT_FILTERS,
     layers: DEFAULT_LAYERS,
 
@@ -109,40 +129,87 @@ export const useMapStore = create<FrozenMapState>((set) => ({
 
     setReadOnly: (readOnly) => set({readOnly}),
 
-    assignNode: (nodeId, allianceId) =>
+    setShowDiff: (showDiff) => set({showDiff}),
+
+    setActiveDate: (date) =>
+        set((state) => {
+            if (!state.plan.days.some((d) => d.date === date)) return state
+            return {
+                plan: {...state.plan, activeDate: date},
+            }
+        }),
+
+    addNextDay: (customDate, customLabel) =>
         set((state) => {
             if (state.readOnly) return state
-            const nextAssignments = {...state.plan.assignments}
-            if (allianceId === null) {
-                delete nextAssignments[nodeId]
-            } else {
-                nextAssignments[nodeId] = allianceId
+            const lastDay = state.plan.days[state.plan.days.length - 1]
+            const activeDay =
+                state.plan.days.find((d) => d.date === state.plan.activeDate) ?? lastDay
+            let nextDate = customDate?.trim() || addDaysIso(lastDay.date, 1)
+            while (state.plan.days.some((d) => d.date === nextDate)) {
+                nextDate = addDaysIso(nextDate, 1)
             }
+            const nextDay: MapDayPlan = {
+                date: nextDate,
+                label: customLabel?.trim() || `День ${state.plan.days.length + 1}`,
+                assignments: {...activeDay.assignments},
+                notes: {...activeDay.notes},
+            }
+            const days = [...state.plan.days, nextDay].sort((a, b) => a.date.localeCompare(b.date))
             return {
                 plan: {
                     ...state.plan,
-                    assignments: nextAssignments,
+                    activeDate: nextDate,
+                    days,
                     updatedAt: new Date().toISOString(),
                 },
+            }
+        }),
+
+    removeActiveDay: () =>
+        set((state) => {
+            if (state.readOnly || state.plan.days.length <= 1) return state
+            const nextDays = state.plan.days.filter((d) => d.date !== state.plan.activeDate)
+            return {
+                plan: {
+                    ...state.plan,
+                    activeDate: nextDays[nextDays.length - 1].date,
+                    days: nextDays,
+                    updatedAt: new Date().toISOString(),
+                },
+            }
+        }),
+
+    assignNode: (nodeId, allianceId) =>
+        set((state) => {
+            if (state.readOnly) return state
+            return {
+                plan: updateActiveDay(state.plan, (day) => {
+                    const nextAssignments = {...day.assignments}
+                    if (allianceId === null) {
+                        delete nextAssignments[nodeId]
+                    } else {
+                        nextAssignments[nodeId] = allianceId
+                    }
+                    return {...day, assignments: nextAssignments}
+                }),
             }
         }),
 
     setNodeNote: (nodeId, note) =>
         set((state) => {
             if (state.readOnly) return state
-            const nextNotes = {...state.plan.notes}
-            const trimmed = note.trim()
-            if (!trimmed) {
-                delete nextNotes[nodeId]
-            } else {
-                nextNotes[nodeId] = trimmed
-            }
             return {
-                plan: {
-                    ...state.plan,
-                    notes: nextNotes,
-                    updatedAt: new Date().toISOString(),
-                },
+                plan: updateActiveDay(state.plan, (day) => {
+                    const nextNotes = {...day.notes}
+                    const trimmed = note.trim()
+                    if (!trimmed) {
+                        delete nextNotes[nodeId]
+                    } else {
+                        nextNotes[nodeId] = trimmed
+                    }
+                    return {...day, notes: nextNotes}
+                }),
             }
         }),
 
@@ -181,11 +248,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
         set((state) => {
             if (state.readOnly) return state
             return {
-                plan: {
-                    ...state.plan,
-                    assignments: {},
-                    updatedAt: new Date().toISOString(),
-                },
+                plan: updateActiveDay(state.plan, (day) => ({...day, assignments: {}})),
             }
         }),
 

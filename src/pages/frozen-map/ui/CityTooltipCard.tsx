@@ -1,15 +1,17 @@
-import {Compass, Flame, Pencil, ShieldAlert, Sparkles, X} from 'lucide-react'
+import {ArrowRight, Compass, Flame, Pencil, ShieldAlert, Sparkles, X} from 'lucide-react'
 
 import {Badge} from '@/shared/ui/badge'
 import {Button} from '@/shared/ui/button'
 
 import {getSectorLabel} from '../model/frozenEraSeed'
-import type {Alliance, MapNode} from '../model/types'
+import type {Alliance, MapNode, NodeDiffEntry} from '../model/types'
 import {formatCoords, formatNodeLevel, getNodeKindLabel} from '../utils/utils'
 
 interface CityTooltipCardProps {
     node: MapNode
     alliance: Alliance | null
+    prevAlliance: Alliance | null
+    diffEntry: NodeDiffEntry | null
     note: string
     readOnly: boolean
     onEdit: () => void
@@ -23,6 +25,8 @@ interface CityTooltipCardProps {
 export function CityTooltipCard({
     node,
     alliance,
+    prevAlliance,
+    diffEntry,
     note,
     readOnly,
     onEdit,
@@ -100,6 +104,37 @@ export function CityTooltipCard({
                         <span className="text-muted-foreground font-medium">Свободен</span>
                     )}
                 </div>
+
+                {diffEntry && diffEntry.kind !== 'unchanged' && (
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-2.5 py-2 text-[11px]">
+                        {diffEntry.kind === 'transfer' && prevAlliance && alliance && (
+                            <div className="space-y-1">
+                                <div className="font-semibold text-amber-300">
+                                    Перезахват (смена владельца)
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <span style={{color: prevAlliance.color}}>
+                                        [{prevAlliance.tag}]
+                                    </span>
+                                    <ArrowRight className="text-muted-foreground size-3" />
+                                    <span className="font-bold" style={{color: alliance.color}}>
+                                        [{alliance.tag}] {alliance.name}
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                        {diffEntry.kind === 'captured' && alliance && (
+                            <div className="font-semibold text-emerald-300">
+                                Новый захват: [{alliance.tag}] {alliance.name}
+                            </div>
+                        )}
+                        {diffEntry.kind === 'released' && prevAlliance && (
+                            <div className="font-semibold text-red-300">
+                                Освобождение: [{prevAlliance.tag}] → Свободен
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {note && (
                     <p className="bg-background/40 text-muted-foreground rounded-md px-2 py-1.5 text-[11px]">

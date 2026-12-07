@@ -1,4 +1,13 @@
-import type {Alliance, MapNode, MapNodeKind, MapNodeLevel, MapNodeOverride} from '../model/types'
+import type {
+    Alliance,
+    MapDayPlan,
+    MapNode,
+    MapNodeKind,
+    MapNodeLevel,
+    MapNodeOverride,
+    MapPlanSnapshot,
+    NodeDiffEntry,
+} from '../model/types'
 import type {MapFilters} from '../model/useMapStore'
 
 export interface AllianceStats {
@@ -224,4 +233,75 @@ export function applyNodeOverrides(
                     : node.requiredResistance,
         }
     })
+}
+
+export interface DayDiffSummary {
+    byNodeId: Record<string, NodeDiffEntry>
+    capturedCount: number
+    transferCount: number
+    releasedCount: number
+}
+
+/**
+ * Возвращает активный день плана по `activeDate` (или последний доступный день).
+ */
+export function getActiveDayPlan(plan: MapPlanSnapshot): MapDayPlan {
+    return plan.days.find((d) => d.date === plan.activeDate) ?? plan.days[plan.days.length - 1]
+}
+
+/**
+ * Возвращает предыдущий день относительно активного дня (или null, если активный день первый).
+ */
+export function getPreviousDayPlan(plan: MapPlanSnapshot): MapDayPlan | null {
+    const idx = plan.days.findIndex((d) => d.date === plan.activeDate)
+    if (idx <= 0) return null
+    return plan.days[idx - 1] ?? null
+}
+
+/**
+ * Вычисляет диф (было → стало) между предыдущим и текущим днём для всех узлов карты.
+ */
+export function computeDayDiff(
+    prevAssignments: Record<string, string>,
+    nextAssignments: Record<string, string>,
+    nodes: readonly MapNode[],
+): DayDiffSummary {
+    const byNodeId: Record<string, NodeDiffEntry> = {}
+    let capturedCount = 0
+    let transferCount = 0
+    let releasedCount = 0
+
+    for (const node of nodes) {
+        const prev = prevAssignments[node.id] ?? null
+        const next = nextAssignments[node.id] ?? null
+
+        if (prev === next) {
+            byNodeId[node.id] = {kind: 'unchanged', prevAllianceId: prev, nextAllianceId: next}
+        } else if (prev === null && next !== null) {
+            capturedCount += 1
+            byNodeId[node.id] = {kind: 'captured', prevAllianceId: null, nextAllianceId: next}
+        } else if (prev !== null && next === null) {
+            releasedCount += 1
+            byNodeId[node.id] = {kind: 'released', prevAllianceId: prev, nextAllianceId: null}
+        } else {
+            transferCount += 1
+            byNodeId[node.id] = {kind: 'transfer', prevAllianceId: prev, nextAllianceId: next}
+        }
+    }
+
+    return {byNodeId, capturedCount, transferCount, releasedCount}
+}
+
+/**
+ * Делит квадратный полигон территории на два диагональных треугольника:
+ * верхний-левый (старый владелец) и нижний-правый (новый владелец при перезахвате).
+ */
+export function splitSquarePolygon(polygon: string): {topLeft: string; bottomRight: string} | null {
+    const pts = polygon.trim().split(/\s+/)
+    if (pts.length !== 4) return null
+    const [p0, p1, p2, p3] = pts
+    return {
+        topLeft: `${p0} ${p1} ${p3}`,
+        bottomRight: `${p1} ${p2} ${p3}`,
+    }
 }
