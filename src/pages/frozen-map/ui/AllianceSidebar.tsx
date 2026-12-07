@@ -5,6 +5,7 @@ import {Badge} from '@/shared/ui/badge'
 import {Button} from '@/shared/ui/button'
 import {ScrollArea} from '@/shared/ui/scroll-area'
 
+import {ALLIANCE_TERRITORY_LIMITS} from '../model/captureRules'
 import type {Alliance} from '../model/types'
 import type {AllianceStats} from '../utils/utils'
 
@@ -139,13 +140,40 @@ export function AllianceSidebar({
                                 </div>
 
                                 {(stats?.totalNodes ?? 0) > 0 && (
-                                    <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-6 text-[10px]">
+                                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-6 text-[10px]">
+                                        <span
+                                            title="Города / деревни (лимит 6, Королевский город не учитывается)"
+                                            className={
+                                                (stats?.citiesCount ?? 0) >
+                                                ALLIANCE_TERRITORY_LIMITS.maxCities
+                                                    ? 'font-semibold text-red-400'
+                                                    : 'text-sky-300'
+                                            }
+                                        >
+                                            Г:{stats?.citiesCount ?? 0}/
+                                            {ALLIANCE_TERRITORY_LIMITS.maxCities}
+                                        </span>
+                                        <span
+                                            title="Цитадели / раскопки (лимит 4, Королевский город не учитывается)"
+                                            className={
+                                                (stats?.strongholdsCount ?? 0) >
+                                                ALLIANCE_TERRITORY_LIMITS.maxStrongholds
+                                                    ? 'font-semibold text-red-400'
+                                                    : 'text-orange-300'
+                                            }
+                                        >
+                                            Ц:{stats?.strongholdsCount ?? 0}/
+                                            {ALLIANCE_TERRITORY_LIMITS.maxStrongholds}
+                                        </span>
                                         <span className="inline-flex items-center gap-0.5 text-amber-300">
                                             <Flame className="size-3" />
                                             {stats?.fireCrystalsPerHour ?? 0}/ч
                                         </span>
-                                        {stats?.hasLevel6City && (
-                                            <span className="inline-flex items-center gap-0.5 text-amber-300">
+                                        {stats?.holdsRoyalCity && (
+                                            <span
+                                                title="Королевский город (+10% скорости похода, вне лимита 6/4)"
+                                                className="inline-flex items-center gap-0.5 font-semibold text-yellow-300"
+                                            >
                                                 <Crown className="size-3" />
                                                 RC
                                             </span>

@@ -3,6 +3,7 @@ import {
     CalendarClock,
     Compass,
     Flame,
+    Lock,
     Shield,
     ShieldAlert,
     Sparkles,
@@ -25,7 +26,12 @@ import {Label} from '@/shared/ui/label'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/shared/ui/select'
 import {Textarea} from '@/shared/ui/textarea'
 
-import {getFurnaceRequirement, hasValidCaptureAdjacency} from '../model/captureRules'
+import {
+    ALLIANCE_TERRITORY_LIMITS,
+    getFurnaceRequirement,
+    hasValidCaptureAdjacency,
+} from '../model/captureRules'
+import type {LevelUnlockStatus} from '../model/captureRules'
 import {getSectorLabel} from '../model/frozenEraSeed'
 import type {Alliance, MapCaptureStep, MapNode} from '../model/types'
 import {formatCoords, formatNodeLevel, getNodeKindLabel} from '../utils/utils'
@@ -37,6 +43,7 @@ interface CityModalProps {
     alliances: readonly Alliance[]
     assignedAllianceId: string | null
     captureStep: MapCaptureStep | null
+    unlockStatus: LevelUnlockStatus | null
     note: string
     readOnly: boolean
     onClose: () => void
@@ -61,6 +68,7 @@ export function CityModal({
     alliances,
     assignedAllianceId,
     captureStep,
+    unlockStatus,
     note,
     readOnly,
     onClose,
@@ -72,6 +80,9 @@ export function CityModal({
     )
     const [draftEvent, setDraftEvent] = useState<string>(captureStep?.event ?? '')
     const [draftNote, setDraftNote] = useState(note)
+
+    const isLocked = Boolean(unlockStatus?.isLockedForDay)
+    const effectiveReadOnly = readOnly || isLocked
 
     const furnace = node ? getFurnaceRequirement(node.kind, node.requiredResistance) : null
     const draftAdjacencyWarning =
@@ -85,8 +96,28 @@ export function CityModal({
               )
             : false
 
+    const draftLimitWarning = (() => {
+        if (!node || !draftAllianceId || node.kind === 'royal_city') return null
+        const targetKind = node.kind
+        const maxLimit =
+            targetKind === 'city'
+                ? ALLIANCE_TERRITORY_LIMITS.maxCities
+                : ALLIANCE_TERRITORY_LIMITS.maxStrongholds
+        let otherCount = 0
+        for (const candidate of allNodes) {
+            if (candidate.id === node.id) continue
+            if (candidate.kind === targetKind && assignments[candidate.id] === draftAllianceId) {
+                otherCount += 1
+            }
+        }
+        if (otherCount + 1 <= maxLimit) return null
+        const alliance = alliances.find((a) => a.id === draftAllianceId)
+        const kindLabel = targetKind === 'city' ? 'городов' : 'цитаделей'
+        return `Превышение лимита у [${alliance?.tag ?? '?'}]: станет ${otherCount + 1}/${maxLimit} ${kindLabel} (Королевский город в лимит 6/4 не входит).`
+    })()
+
     const handleConfirm = () => {
-        if (!node) return
+        if (!node || effectiveReadOnly) return
         const parsedOrder = Number(draftOrder.trim())
         const nextStep: MapCaptureStep | null =
             draftOrder.trim().length > 0 && Number.isFinite(parsedOrder) && parsedOrder >= 1
@@ -165,12 +196,26 @@ export function CityModal({
                                 )}
                             </div>
 
+                            {isLocked && unlockStatus && (
+                                <div className="flex items-start gap-2 rounded-lg border border-rose-500/50 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+                                    <Lock className="mt-0.5 size-4 shrink-0 text-rose-400" />
+                                    <span>
+                                        <strong>
+                                            Выбор заблокирован ({formatNodeLevel(node.level)}).
+                                        </strong>{' '}
+                                        Откроется через{' '}
+                                        <strong>{unlockStatus.remainingLabel}</strong> (
+                                        {unlockStatus.unlockDateLabel}).
+                                    </span>
+                                </div>
+                            )}
+
                             <div className="space-y-1.5">
                                 <Label htmlFor="city-alliance-select">
                                     Альянс (Топ-15 · Сервер #43)
                                 </Label>
                                 <Select
-                                    disabled={readOnly}
+                                    disabled={effectiveReadOnly}
                                     value={draftAllianceId ?? UNASSIGNED_VALUE}
                                     onValueChange={(value) =>
                                         setDraftAllianceId(
@@ -201,6 +246,12 @@ export function CityModal({
                                         ))}
                                     </SelectContent>
                                 </Select>
+                                {draftLimitWarning && (
+                                    <div className="flex items-start gap-2 rounded-md border border-rose-500/50 bg-rose-950/35 px-2.5 py-2 text-[11px] text-rose-200">
+                                        <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
+                                        <span>{draftLimitWarning}</span>
+                                    </div>
+                                )}
                                 {draftAdjacencyWarning && (
                                     <div className="flex items-start gap-2 rounded-md border border-yellow-400/50 bg-yellow-950/35 px-2.5 py-2 text-[11px] text-yellow-200">
                                         <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-yellow-400" />
@@ -228,7 +279,7 @@ export function CityModal({
                                             type="number"
                                             min={1}
                                             max={999}
-                                            disabled={readOnly}
+                                            disabled={effectiveReadOnly}
                                             placeholder="1, 2..."
                                             value={draftOrder}
                                             onChange={(e) => setDraftOrder(e.target.value)}
@@ -241,7 +292,7 @@ export function CityModal({
                                         </Label>
                                         <Input
                                             id="city-capture-event"
-                                            disabled={readOnly}
+                                            disabled={effectiveReadOnly}
                                             placeholder="18:00 МСК · Взятие поста"
                                             value={draftEvent}
                                             onChange={(e) => setDraftEvent(e.target.value)}
@@ -255,7 +306,7 @@ export function CityModal({
                                 <Label htmlFor="city-modal-note">Заметка офицера</Label>
                                 <Textarea
                                     id="city-modal-note"
-                                    disabled={readOnly}
+                                    disabled={effectiveReadOnly}
                                     rows={2}
                                     placeholder="Комментарий для офицеров..."
                                     value={draftNote}
@@ -268,7 +319,7 @@ export function CityModal({
                             <Button type="button" variant="outline" onClick={onClose}>
                                 Отмена
                             </Button>
-                            {!readOnly && (
+                            {!effectiveReadOnly && (
                                 <Button type="button" onClick={handleConfirm}>
                                     Зафиксировать
                                 </Button>

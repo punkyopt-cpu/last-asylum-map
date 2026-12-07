@@ -9,7 +9,7 @@ import {Input} from '@/shared/ui/input'
 import {useMapExport} from '../hooks/useMapExport'
 import {useMapPersistence} from '../hooks/useMapPersistence'
 import {useMapViewport} from '../hooks/useMapViewport'
-import {computeAdjacencyViolations} from '../model/captureRules'
+import {computeAdjacencyViolations, getLevelUnlockStatus} from '../model/captureRules'
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
 import type {MapCaptureStep} from '../model/types'
 import {useMapStore} from '../model/useMapStore'
@@ -54,6 +54,12 @@ export function FrozenMapPage({
     const [changelogOpen, setChangelogOpen] = useState(false)
     const [dayDialogMode, setDayDialogMode] = useState<'create' | 'edit' | null>(null)
     const [importFeedback, setImportFeedback] = useState<{ok: boolean; text: string} | null>(null)
+    const [nowMs, setNowMs] = useState(() => Date.now())
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNowMs(Date.now()), 60_000)
+        return () => window.clearInterval(timer)
+    }, [])
 
     const status = useMapStore((s) => s.status)
     const errorMessage = useMapStore((s) => s.errorMessage)
@@ -132,6 +138,16 @@ export function FrozenMapPage({
             ),
         [activeDay.assignments, effectiveNodes],
     )
+
+    const lockedNodeIds = useMemo(() => {
+        const set = new Set<string>()
+        for (const node of effectiveNodes) {
+            if (getLevelUnlockStatus(node.level, activeDay.date, nowMs).isLockedForDay) {
+                set.add(node.id)
+            }
+        }
+        return set
+    }, [activeDay.date, effectiveNodes, nowMs])
 
     const visibleNodeIds = useMemo(() => {
         const set = new Set<string>()
@@ -335,6 +351,7 @@ export function FrozenMapPage({
                         assignments={activeDay.assignments}
                         capturePlan={activeDay.capturePlan}
                         adjacencyViolationIds={adjacencyViolationIds}
+                        lockedNodeIds={lockedNodeIds}
                         selectedNodeId={tooltipNodeId ?? modalNodeId}
                         showDiff={showDiff}
                         diffByNodeId={dayDiff?.byNodeId ?? null}
@@ -356,6 +373,11 @@ export function FrozenMapPage({
                             diffEntry={tooltipDiffEntry}
                             captureStep={activeDay.capturePlan[tooltipNode.id] ?? null}
                             hasAdjacencyViolation={adjacencyViolationIds.has(tooltipNode.id)}
+                            unlockStatus={getLevelUnlockStatus(
+                                tooltipNode.level,
+                                activeDay.date,
+                                nowMs,
+                            )}
                             note={activeDay.notes[tooltipNode.id] ?? ''}
                             readOnly={readOnly}
                             onEdit={() => setModalNodeId(tooltipNode.id)}
@@ -392,6 +414,9 @@ export function FrozenMapPage({
                     modalNode ? (activeDay.assignments[modalNode.id] ?? null) : null
                 }
                 captureStep={modalNode ? (activeDay.capturePlan[modalNode.id] ?? null) : null}
+                unlockStatus={
+                    modalNode ? getLevelUnlockStatus(modalNode.level, activeDay.date, nowMs) : null
+                }
                 note={modalNode ? (activeDay.notes[modalNode.id] ?? '') : ''}
                 readOnly={readOnly}
                 onClose={() => setModalNodeId(null)}

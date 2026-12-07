@@ -23,6 +23,7 @@ interface MapCanvasProps {
     assignments: Record<string, string>
     capturePlan: Record<string, MapCaptureStep>
     adjacencyViolationIds: ReadonlySet<string>
+    lockedNodeIds: ReadonlySet<string>
     selectedNodeId: string | null
     showDiff: boolean
     diffByNodeId: Record<string, NodeDiffEntry> | null
@@ -52,6 +53,7 @@ export const MapCanvas = memo(function MapCanvas({
     assignments,
     capturePlan,
     adjacencyViolationIds,
+    lockedNodeIds,
     selectedNodeId,
     showDiff,
     diffByNodeId,
@@ -137,13 +139,15 @@ export const MapCanvas = memo(function MapCanvas({
                                 : null
                             const isVisible = visibleNodeIds.has(node.id)
                             const isSelected = selectedNodeId === node.id
+                            const isLocked = lockedNodeIds.has(node.id)
 
-                            const neutralFill =
-                                node.kind === 'royal_city'
-                                    ? '#17253d'
-                                    : node.level % 2 === 0
-                                      ? '#0d1a2e'
-                                      : '#11223a'
+                            const neutralFill = isLocked
+                                ? '#09111e'
+                                : node.kind === 'royal_city'
+                                  ? '#17253d'
+                                  : node.level % 2 === 0
+                                    ? '#0d1a2e'
+                                    : '#11223a'
 
                             // Режим перезахвата (A -> B): диагональный сплит квадрата + жирная рамка нового владельца B
                             if (diff?.kind === 'transfer' && prevAlliance && alliance) {
@@ -315,6 +319,7 @@ export const MapCanvas = memo(function MapCanvas({
                                 : null
                             const isVisible = visibleNodeIds.has(node.id)
                             const isSelected = selectedNodeId === node.id
+                            const isLocked = lockedNodeIds.has(node.id)
                             const hasAdjacencyViolation = adjacencyViolationIds.has(node.id)
                             const isDimmedByDiff = isDiffActive && diff?.kind === 'unchanged'
 
@@ -349,7 +354,15 @@ export const MapCanvas = memo(function MapCanvas({
                                     data-map-node="true"
                                     data-node-id={node.id}
                                     transform={`translate(${node.x}, ${node.y})`}
-                                    opacity={!isVisible ? 0.16 : isDimmedByDiff ? 0.42 : 1}
+                                    opacity={
+                                        !isVisible
+                                            ? 0.16
+                                            : isDimmedByDiff
+                                              ? 0.42
+                                              : isLocked && !alliance
+                                                ? 0.58
+                                                : 1
+                                    }
                                     className="cursor-pointer"
                                     onClick={(e) => {
                                         e.stopPropagation()
@@ -384,6 +397,28 @@ export const MapCanvas = memo(function MapCanvas({
                                             >
                                                 !
                                             </text>
+                                        </g>
+                                    )}
+                                    {isLocked && (
+                                        <g
+                                            transform="translate(24, 24)"
+                                            pointerEvents="none"
+                                            opacity={0.9}
+                                        >
+                                            <circle
+                                                r={8.5}
+                                                fill="#1e1b2e"
+                                                stroke="#f43f5e"
+                                                strokeWidth={1.2}
+                                            />
+                                            <path
+                                                d="M-3,-1 V-3 A3,3 0 0 1 3,-3 V-1 M-4.2,-1 H4.2 V4.2 H-4.2 Z"
+                                                fill="none"
+                                                stroke="#fda4af"
+                                                strokeWidth={1.3}
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
                                         </g>
                                     )}
                                     {captureStep && (

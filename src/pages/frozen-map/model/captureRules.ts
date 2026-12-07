@@ -1,4 +1,107 @@
-import type {MapNode, MapNodeKind} from './types'
+import type {MapNode, MapNodeKind, MapNodeLevel} from './types'
+
+/**
+ * Лимиты удержания территорий на один альянс в Frozen Era.
+ * Королевский город (Lv.7, `royal_city`) в эти лимиты не входит.
+ */
+export const ALLIANCE_TERRITORY_LIMITS = {
+    maxCities: 6,
+    maxStrongholds: 4,
+} as const
+
+/**
+ * Время открытия уровней территорий Frozen Era (Сервер #43, МСК UTC+3).
+ * Lv.1 и Lv.2 открыты со старта (null).
+ * Отсчёт от 2026-12-08 00:36:44 МСК:
+ * - Lv.3: +1д 16ч 26м -> 09.12.2026 17:02:44 МСК
+ * - Lv.4: +4д 16ч 26м -> 12.12.2026 17:02:44 МСК
+ * - Lv.5: +8д 16ч 26м -> 16.12.2026 17:02:44 МСК
+ * - Lv.6: +11д 16ч 26м -> 19.12.2026 17:02:44 МСК
+ * - Lv.7 (Королевский город): +19д 16ч 26м -> 27.12.2026 17:02:44 МСК
+ */
+export const LEVEL_UNLOCK_TIMESTAMPS: Readonly<Record<MapNodeLevel, string | null>> = {
+    1: null,
+    2: null,
+    3: '2026-12-09T17:02:44+03:00',
+    4: '2026-12-12T17:02:44+03:00',
+    5: '2026-12-16T17:02:44+03:00',
+    6: '2026-12-19T17:02:44+03:00',
+    7: '2026-12-27T17:02:44+03:00',
+}
+
+export interface LevelUnlockStatus {
+    /** Заблокирован ли уровень для выбора на текущем просматриваемом дне плана */
+    isLockedForDay: boolean
+    /** Заблокирован ли уровень в реальном времени прямо сейчас */
+    isCurrentlyLocked: boolean
+    /** ISO-дата открытия уровня (`YYYY-MM-DD`) или null для Lv.1–Lv.2 */
+    unlockDateIso: string | null
+    /** Человекочитаемая дата открытия (например, `09.12 17:03 МСК`) */
+    unlockDateLabel: string | null
+    /** Остаток времени до открытия от `nowMs` (например, `1д 16ч 26м`) или null, если уже открыт */
+    remainingLabel: string | null
+}
+
+/**
+ * Форматирует длительность в миллисекундах в компактную строку `Xд Yч Zм`.
+ */
+export function formatUnlockCountdown(remainingMs: number): string {
+    if (remainingMs <= 0) return '0м'
+    const totalMinutes = Math.ceil(remainingMs / 60_000)
+    const days = Math.floor(totalMinutes / (60 * 24))
+    const hours = Math.floor((totalMinutes % (60 * 24)) / 60)
+    const minutes = totalMinutes % 60
+
+    const parts: string[] = []
+    if (days > 0) parts.push(`${days}д`)
+    if (hours > 0 || days > 0) parts.push(`${hours}ч`)
+    parts.push(`${minutes}м`)
+    return parts.join(' ')
+}
+
+function formatMskDateLabel(isoTimestamp: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(isoTimestamp)
+    if (!match) return isoTimestamp
+    const [, , month, day, hour, minute] = match
+    return `${day}.${month} ${hour}:${minute} МСК`
+}
+
+/**
+ * Возвращает статус блокировки уровня территории для выбранного дня плана (`activeDateIso`)
+ * и реального времени (`nowMs`).
+ * Уровень считается заблокированным для выбора, если он ещё не открылся в реальном времени
+ * и выбранный день плана раньше даты открытия этого уровня.
+ */
+export function getLevelUnlockStatus(
+    level: MapNodeLevel,
+    activeDateIso: string,
+    nowMs = Date.now(),
+): LevelUnlockStatus {
+    const unlockIso = LEVEL_UNLOCK_TIMESTAMPS[level]
+    if (!unlockIso) {
+        return {
+            isLockedForDay: false,
+            isCurrentlyLocked: false,
+            unlockDateIso: null,
+            unlockDateLabel: null,
+            remainingLabel: null,
+        }
+    }
+
+    const unlockMs = Date.parse(unlockIso)
+    const unlockDateIso = unlockIso.slice(0, 10)
+    const remainingMs = unlockMs - nowMs
+    const isCurrentlyLocked = remainingMs > 0
+    const isLockedForDay = isCurrentlyLocked && activeDateIso < unlockDateIso
+
+    return {
+        isLockedForDay,
+        isCurrentlyLocked,
+        unlockDateIso,
+        unlockDateLabel: formatMskDateLabel(unlockIso),
+        remainingLabel: isCurrentlyLocked ? formatUnlockCountdown(remainingMs) : null,
+    }
+}
 
 /**
  * Таблица сопротивления Пылающей печи по уровням (1–30):

@@ -55,6 +55,16 @@ describe('Frozen Era square map, Top-15, Diff & v3 validation', () => {
         expect(stats['ally-1'].totalNodes).toBe(3)
         expect(stats['ally-1'].hasLevel6City).toBe(true)
         expect(stats['ally-1'].disconnectedNodeIds).toEqual([isolatedLv6!.id])
+
+        // Королевский город не идёт в учёт лимита 6 городов и 4 цитаделей и не даёт кристаллов
+        const withRoyal = computeAllianceStats(TOP_15_ALLIANCES, FROZEN_ERA_NODES, {
+            ...assignments,
+            'royal-city': 'ally-1',
+        })
+        expect(withRoyal['ally-1'].holdsRoyalCity).toBe(true)
+        expect(withRoyal['ally-1'].citiesCount).toBe(stats['ally-1'].citiesCount)
+        expect(withRoyal['ally-1'].strongholdsCount).toBe(stats['ally-1'].strongholdsCount)
+        expect(withRoyal['ally-1'].fireCrystalsPerHour).toBe(stats['ally-1'].fireCrystalsPerHour)
     })
 
     it('применяет файл-спецификацию data/cities.json поверх базовой сетки', () => {

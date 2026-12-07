@@ -1,9 +1,12 @@
 import {describe, expect, it} from 'vitest'
 
 import {
+    ALLIANCE_TERRITORY_LIMITS,
     computeAdjacencyViolations,
+    formatUnlockCountdown,
     FURNACE_RESISTANCE_BY_LEVEL,
     getFurnaceRequirement,
+    getLevelUnlockStatus,
     hasValidCaptureAdjacency,
     parseResistanceValue,
 } from './captureRules'
@@ -74,5 +77,35 @@ describe('captureRules: Пылающая печь 1–30, раскопки ци�
         expect(hasValidCaptureAdjacency(diagLv2, 'ally-1', withSide, FROZEN_ERA_NODES, false)).toBe(
             true,
         )
+    })
+
+    it('блокирует уровни Lv.3+ до даты их открытия и разблокирует на будущие дни плана', () => {
+        const baseNowMs = Date.parse('2026-12-08T00:36:44+03:00')
+
+        // Lv.1 и Lv.2 открыты сразу
+        expect(getLevelUnlockStatus(1, '2026-12-08', baseNowMs).isLockedForDay).toBe(false)
+        expect(getLevelUnlockStatus(2, '2026-12-08', baseNowMs).isLockedForDay).toBe(false)
+
+        // На 2026-12-08 уровни 3..7 заблокированы с точными таймерами
+        const lv3Today = getLevelUnlockStatus(3, '2026-12-08', baseNowMs)
+        expect(lv3Today.isLockedForDay).toBe(true)
+        expect(lv3Today.remainingLabel).toBe('1д 16ч 26м')
+        expect(lv3Today.unlockDateIso).toBe('2026-12-09')
+
+        expect(getLevelUnlockStatus(4, '2026-12-08', baseNowMs).remainingLabel).toBe('4д 16ч 26м')
+        expect(getLevelUnlockStatus(5, '2026-12-08', baseNowMs).remainingLabel).toBe('8д 16ч 26м')
+        expect(getLevelUnlockStatus(6, '2026-12-08', baseNowMs).remainingLabel).toBe('11д 16ч 26м')
+        expect(getLevelUnlockStatus(7, '2026-12-08', baseNowMs).remainingLabel).toBe('19д 16ч 26м')
+
+        // На день открытия Lv.3 (2026-12-09) Lv.3 доступен для планирования, а Lv.4 ещё закрыт
+        expect(getLevelUnlockStatus(3, '2026-12-09', baseNowMs).isLockedForDay).toBe(false)
+        expect(getLevelUnlockStatus(3, '2026-12-09', baseNowMs).isCurrentlyLocked).toBe(true)
+        expect(getLevelUnlockStatus(4, '2026-12-09', baseNowMs).isLockedForDay).toBe(true)
+
+        // После наступления реального времени открытия Lv.3 открыт на любом дне
+        const afterLv3Ms = Date.parse('2026-12-09T17:05:00+03:00')
+        expect(getLevelUnlockStatus(3, '2026-12-08', afterLv3Ms).isLockedForDay).toBe(false)
+        expect(formatUnlockCountdown(0)).toBe('0м')
+        expect(ALLIANCE_TERRITORY_LIMITS).toEqual({maxCities: 6, maxStrongholds: 4})
     })
 })

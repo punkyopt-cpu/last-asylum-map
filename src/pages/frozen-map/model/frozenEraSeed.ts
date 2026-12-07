@@ -181,10 +181,12 @@ export function buildFrozenEraNodes(): MapNode[] {
                     x: CENTER,
                     y: CENTER,
                     territoryPolygon,
-                    production: '+300 Кристаллов/ч · Контроль сервера',
-                    bonusLabel: 'Максимальный обогрев +100% · Атака/Защита альянса +15%',
+                    production:
+                        '+10% общей скорости похода · не даёт кристаллов · не идёт в лимит 6 городов / 4 цитадели',
+                    bonusLabel:
+                        '+10% общей скорости похода · не даёт кристаллов · не идёт в лимит 6 городов / 4 цитадели',
                     requiredResistance: 'Без сопротивления (нужен Lv.6)',
-                    fireCrystalsPerHour: 300,
+                    fireCrystalsPerHour: 0,
                     neighbors: [],
                 }
                 nodes.push(royal)

@@ -4,6 +4,7 @@ import {
     CalendarClock,
     Compass,
     Flame,
+    Lock,
     Pencil,
     ShieldAlert,
     Sparkles,
@@ -14,6 +15,7 @@ import {Badge} from '@/shared/ui/badge'
 import {Button} from '@/shared/ui/button'
 
 import {getFurnaceRequirement} from '../model/captureRules'
+import type {LevelUnlockStatus} from '../model/captureRules'
 import {getSectorLabel} from '../model/frozenEraSeed'
 import type {Alliance, MapCaptureStep, MapNode, NodeDiffEntry} from '../model/types'
 import {formatCoords, formatNodeLevel, getNodeKindLabel} from '../utils/utils'
@@ -25,6 +27,7 @@ interface CityTooltipCardProps {
     diffEntry: NodeDiffEntry | null
     captureStep: MapCaptureStep | null
     hasAdjacencyViolation: boolean
+    unlockStatus: LevelUnlockStatus
     note: string
     readOnly: boolean
     onEdit: () => void
@@ -42,6 +45,7 @@ export function CityTooltipCard({
     diffEntry,
     captureStep,
     hasAdjacencyViolation,
+    unlockStatus,
     note,
     readOnly,
     onEdit,
@@ -118,6 +122,29 @@ export function CityTooltipCard({
                         </p>
                     )}
                 </div>
+
+                {unlockStatus.isLockedForDay && (
+                    <div className="flex items-start gap-2 rounded-lg border border-rose-500/50 bg-rose-950/40 px-2.5 py-2 text-[11px] text-rose-200">
+                        <Lock className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
+                        <span>
+                            <strong>Уровень {formatNodeLevel(node.level)} заблокирован.</strong>{' '}
+                            Откроется через <strong>{unlockStatus.remainingLabel}</strong> (
+                            {unlockStatus.unlockDateLabel}). Чтобы распланировать заранее, выберите
+                            день от {unlockStatus.unlockDateIso}.
+                        </span>
+                    </div>
+                )}
+
+                {!unlockStatus.isLockedForDay && unlockStatus.isCurrentlyLocked && (
+                    <div className="flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-950/35 px-2.5 py-2 text-[11px] text-sky-200">
+                        <Lock className="mt-0.5 size-3.5 shrink-0 text-sky-400" />
+                        <span>
+                            Откроется в игре через <strong>{unlockStatus.remainingLabel}</strong> (
+                            {unlockStatus.unlockDateLabel}). Планирование на выбранный день
+                            доступно.
+                        </span>
+                    </div>
+                )}
 
                 {hasAdjacencyViolation && (
                     <div className="flex items-start gap-2 rounded-lg border border-yellow-400/50 bg-yellow-950/35 px-2.5 py-2 text-[11px] text-yellow-200">
@@ -207,9 +234,24 @@ export function CityTooltipCard({
 
             {!readOnly && (
                 <div className="mt-3 flex justify-end">
-                    <Button type="button" size="sm" className="h-8 w-full gap-1.5" onClick={onEdit}>
-                        <Pencil className="size-3.5" />
-                        Изменить
+                    <Button
+                        type="button"
+                        size="sm"
+                        disabled={unlockStatus.isLockedForDay}
+                        className="h-8 w-full gap-1.5"
+                        onClick={onEdit}
+                    >
+                        {unlockStatus.isLockedForDay ? (
+                            <>
+                                <Lock className="size-3.5" />
+                                Заблокирован ({unlockStatus.remainingLabel})
+                            </>
+                        ) : (
+                            <>
+                                <Pencil className="size-3.5" />
+                                Изменить
+                            </>
+                        )}
                     </Button>
                 </div>
             )}
