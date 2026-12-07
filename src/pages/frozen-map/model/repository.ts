@@ -1,15 +1,27 @@
 import {APP_CONFIG} from '@/shared/config'
 
-import type {MapPlanSnapshot} from './types'
-import {createDefaultPlanSnapshot, parsePlanSnapshot, validatePlanSnapshot} from './validation'
+import type {CitySpecEntry, MapPlanSnapshot} from './types'
+import {
+    createDefaultPlanSnapshot,
+    parseCitiesSpec,
+    parsePlanSnapshot,
+    validatePlanSnapshot,
+} from './validation'
 
-export {createDefaultPlanSnapshot, parsePlanSnapshot, validatePlanSnapshot} from './validation'
+export {
+    createDefaultPlanSnapshot,
+    parseCitiesSpec,
+    parsePlanSnapshot,
+    validatePlanSnapshot,
+} from './validation'
 
 /**
- * Интерфейс репозитория для чтения, локального черновика и публикации плана карты.
+ * Интерфейс репозитория для чтения, локального черновика и публикации плана карты,
+ * а также загрузки файла-спецификации городов `data/cities.json`.
  */
 export interface MapPlanRepository {
     load(preferRemote?: boolean): Promise<MapPlanSnapshot>
+    loadCitiesSpec(): Promise<Record<string, CitySpecEntry>>
     checkRemoteUpdate(): Promise<MapPlanSnapshot | null>
     save(snapshot: MapPlanSnapshot): Promise<void>
     reset(): Promise<MapPlanSnapshot>
@@ -39,9 +51,13 @@ function decodeUtf8Base64(base64: string): string {
     return new TextDecoder().decode(bytes)
 }
 
+function getGitHubFileUrl(filePath: string): string {
+    const {owner, repo} = APP_CONFIG.github
+    return `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`
+}
+
 function getGitHubContentsUrl(): string {
-    const {owner, repo, planFilePath} = APP_CONFIG.github
-    return `https://api.github.com/repos/${owner}/${repo}/contents/${planFilePath}`
+    return getGitHubFileUrl(APP_CONFIG.github.planFilePath)
 }
 
 /**
@@ -131,6 +147,25 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
     async checkRemoteUpdate(): Promise<MapPlanSnapshot | null> {
         const {changed, snapshot} = await this.fetchRemote(true)
         return changed ? snapshot : null
+    }
+
+    async loadCitiesSpec(): Promise<Record<string, CitySpecEntry>> {
+        try {
+            const url = `${getGitHubFileUrl(APP_CONFIG.github.citiesFilePath)}?ref=${APP_CONFIG.github.branch}`
+            const response = await fetch(url, {
+                cache: 'no-store',
+                headers: {
+                    Accept: 'application/vnd.github+json',
+                },
+            })
+            if (!response.ok) return {}
+            const data: unknown = await response.json()
+            if (!isRecord(data) || typeof data.content !== 'string') return {}
+            const jsonText = decodeUtf8Base64(data.content)
+            return parseCitiesSpec(JSON.parse(jsonText))
+        } catch {
+            return {}
+        }
     }
 
     async save(snapshot: MapPlanSnapshot): Promise<void> {

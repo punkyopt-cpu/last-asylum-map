@@ -1,6 +1,7 @@
 import {create} from 'zustand'
 
 import type {
+    CitySpecEntry,
     MapCaptureStep,
     MapDataStatus,
     MapDayPlan,
@@ -33,6 +34,8 @@ interface FrozenMapState {
     status: MapDataStatus
     errorMessage: string | null
     plan: MapPlanSnapshot
+    /** Спецификация городов из data/cities.json */
+    citiesSpec: Record<string, CitySpecEntry>
     /** ID города, для которого показан тултип по клику */
     tooltipNodeId: string | null
     /** ID города, открытого в модалке выбора альянса */
@@ -43,6 +46,7 @@ interface FrozenMapState {
     layers: MapLayers
 
     hydrate: (plan: MapPlanSnapshot) => void
+    setCitiesSpec: (spec: Record<string, CitySpecEntry>) => void
     setStatus: (status: MapDataStatus, errorMessage?: string | null) => void
     setTitle: (title: string) => void
     setTooltipNodeId: (nodeId: string | null) => void
@@ -104,6 +108,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
     status: 'loading',
     errorMessage: null,
     plan: createDefaultPlanSnapshot(),
+    citiesSpec: {},
     tooltipNodeId: null,
     modalNodeId: null,
     readOnly: false,
@@ -117,6 +122,8 @@ export const useMapStore = create<FrozenMapState>((set) => ({
             errorMessage: null,
             plan,
         }),
+
+    setCitiesSpec: (citiesSpec) => set({citiesSpec}),
 
     setStatus: (status, errorMessage = null) => set({status, errorMessage}),
 

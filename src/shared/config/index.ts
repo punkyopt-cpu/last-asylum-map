@@ -12,6 +12,7 @@ export const APP_CONFIG = {
         repo: 'last-asylum-map',
         branch: 'main',
         planFilePath: 'data/plan.json',
+        citiesFilePath: 'data/cities.json',
     },
     mapCoordinateRange: {
         min: 1,

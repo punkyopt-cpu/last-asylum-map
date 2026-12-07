@@ -16,6 +16,7 @@ export function useMapPersistence(
     repository: MapPlanRepository = mapPlanRepository,
 ) {
     const hydrate = useMapStore((s) => s.hydrate)
+    const setCitiesSpec = useMapStore((s) => s.setCitiesSpec)
     const setStatus = useMapStore((s) => s.setStatus)
     const status = useMapStore((s) => s.status)
     const plan = useMapStore((s) => s.plan)
@@ -26,12 +27,12 @@ export function useMapPersistence(
     useEffect(() => {
         let cancelled = false
         setStatus('loading')
-        repository
-            .load(preferRemote)
-            .then((loaded) => {
+        Promise.all([repository.load(preferRemote), repository.loadCitiesSpec()])
+            .then(([loadedPlan, loadedCities]) => {
                 if (cancelled) return
                 hydratedRef.current = true
-                hydrate(loaded)
+                setCitiesSpec(loadedCities)
+                hydrate(loadedPlan)
             })
             .catch(() => {
                 if (cancelled) return
@@ -41,7 +42,7 @@ export function useMapPersistence(
         return () => {
             cancelled = true
         }
-    }, [hydrate, preferRemote, repository, setStatus])
+    }, [hydrate, preferRemote, repository, setCitiesSpec, setStatus])
 
     useEffect(() => {
         if (!preferRemote || status !== 'ready') return

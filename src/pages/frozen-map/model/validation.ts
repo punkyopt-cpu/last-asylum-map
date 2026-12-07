@@ -1,7 +1,9 @@
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from './frozenEraSeed'
 import type {
+    CitySpecEntry,
     MapCaptureStep,
     MapDayPlan,
+    MapNodeKind,
     MapNodeOverride,
     MapPlanSnapshot,
     MapUnderlayConfig,
@@ -368,4 +370,47 @@ export function validatePlanSnapshot(raw: unknown, strict = false): PlanValidati
 export function parsePlanSnapshot(raw: unknown): MapPlanSnapshot | null {
     const result = validatePlanSnapshot(raw, false)
     return result.ok ? result.snapshot : null
+}
+
+const VALID_KINDS = new Set<string>(['royal_city', 'city', 'stronghold'])
+
+/**
+ * Безопасно разбирает файл-спецификацию городов `data/cities.json` в словарь по `nodeId`.
+ * Невалидные записи игнорируются, чтобы ошибка в одном городе не ломала карту.
+ */
+export function parseCitiesSpec(raw: unknown): Record<string, CitySpecEntry> {
+    const result: Record<string, CitySpecEntry> = {}
+    if (!isRecord(raw) || !Array.isArray(raw.cities)) return result
+
+    for (const item of raw.cities) {
+        if (!isRecord(item) || typeof item.id !== 'string' || !VALID_NODE_IDS.has(item.id)) {
+            continue
+        }
+        const entry: CitySpecEntry = {id: item.id}
+        if (typeof item.kind === 'string' && VALID_KINDS.has(item.kind)) {
+            entry.kind = item.kind as MapNodeKind
+        }
+        if (typeof item.name === 'string' && item.name.trim().length > 0) {
+            entry.name = item.name.trim()
+        }
+        if (typeof item.production === 'string' && item.production.trim().length > 0) {
+            entry.production = item.production.trim()
+        }
+        if (
+            typeof item.requiredResistance === 'string' &&
+            item.requiredResistance.trim().length > 0
+        ) {
+            entry.requiredResistance = item.requiredResistance.trim()
+        }
+        if (
+            typeof item.fireCrystalsPerHour === 'number' &&
+            Number.isFinite(item.fireCrystalsPerHour) &&
+            item.fireCrystalsPerHour >= 0
+        ) {
+            entry.fireCrystalsPerHour = Math.round(item.fireCrystalsPerHour)
+        }
+        result[item.id] = entry
+    }
+
+    return result
 }

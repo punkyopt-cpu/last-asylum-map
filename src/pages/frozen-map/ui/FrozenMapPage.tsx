@@ -12,6 +12,7 @@ import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
 import type {MapCaptureStep} from '../model/types'
 import {useMapStore} from '../model/useMapStore'
 import {
+    applyCitiesSpec,
     applyNodeOverrides,
     computeAllianceStats,
     computeDayDiff,
@@ -50,6 +51,7 @@ export function FrozenMapPage({
     const status = useMapStore((s) => s.status)
     const errorMessage = useMapStore((s) => s.errorMessage)
     const plan = useMapStore((s) => s.plan)
+    const citiesSpec = useMapStore((s) => s.citiesSpec)
     const tooltipNodeId = useMapStore((s) => s.tooltipNodeId)
     const modalNodeId = useMapStore((s) => s.modalNodeId)
     const readOnly = useMapStore((s) => s.readOnly)
@@ -95,8 +97,8 @@ export function FrozenMapPage({
     const {isExporting, exportError, exportPng} = useMapExport(svgRef)
 
     const effectiveNodes = useMemo(
-        () => applyNodeOverrides(FROZEN_ERA_NODES, plan.nodeOverrides),
-        [plan.nodeOverrides],
+        () => applyNodeOverrides(applyCitiesSpec(FROZEN_ERA_NODES, citiesSpec), plan.nodeOverrides),
+        [citiesSpec, plan.nodeOverrides],
     )
 
     const activeDay = useMemo(() => getActiveDayPlan(plan), [plan])
