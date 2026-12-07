@@ -9,7 +9,7 @@
             "kind": "royal_city",
             "name": "Королевский город",
             "production": "+300 Кристаллов/ч · Контроль сервера",
-            "requiredResistance": "Требуется город Lv.6 + макс. RES",
+            "requiredResistance": "Без сопротивления (нужен Lv.6)",
             "fireCrystalsPerHour": 300
         },
         {
@@ -20,7 +20,7 @@
             "kind": "city",
             "name": "Багряный Аванпост #1",
             "production": "+120 Кристаллов/ч · Обогрев · +Зерно +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -31,7 +31,7 @@
             "kind": "city",
             "name": "Сумрачный Оплот #4",
             "production": "+120 Кристаллов/ч · Обогрев · +Скорость марша +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -42,7 +42,7 @@
             "kind": "city",
             "name": "Ледяной Приют #6",
             "production": "+120 Кристаллов/ч · Обогрев · +Дерево +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -53,7 +53,7 @@
             "kind": "city",
             "name": "Теневой Бастион #2",
             "production": "+120 Кристаллов/ч · Обогрев · +Сталь +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -64,7 +64,7 @@
             "kind": "city",
             "name": "Северный Узел #7",
             "production": "+120 Кристаллов/ч · Обогрев · +Зерно +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -75,7 +75,7 @@
             "kind": "city",
             "name": "Полярный Цитадель #3",
             "production": "+120 Кристаллов/ч · Обогрев · +Нефть +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -86,7 +86,7 @@
             "kind": "city",
             "name": "Гранитный Форт #5",
             "production": "+120 Кристаллов/ч · Обогрев · +Скорость стройки +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -97,7 +97,7 @@
             "kind": "city",
             "name": "Мёрзлый Рубеж #8",
             "production": "+120 Кристаллов/ч · Обогрев · +Сталь +18%",
-            "requiredResistance": "~15 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 120
         },
         {
@@ -108,7 +108,7 @@
             "kind": "city",
             "name": "Стальной Рубеж #1",
             "production": "+80 Кристаллов/ч · Обогрев · +Дерево +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -119,7 +119,7 @@
             "kind": "stronghold",
             "name": "Полярный Арсенал #6",
             "production": "+40 Кристаллов/ч · Добыча угля · +Скорость сбора +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -130,7 +130,7 @@
             "kind": "city",
             "name": "Гранитный Узел #8",
             "production": "+80 Кристаллов/ч · Обогрев · +Зерно +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -141,7 +141,7 @@
             "kind": "stronghold",
             "name": "Северный Застава #10",
             "production": "+40 Кристаллов/ч · Добыча угля · +Скорость сбора +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -152,7 +152,7 @@
             "kind": "city",
             "name": "Кристальный Цитадель #12",
             "production": "+80 Кристаллов/ч · Обогрев · +Скорость стройки +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -163,7 +163,7 @@
             "kind": "stronghold",
             "name": "Снежный Редут #2",
             "production": "+40 Кристаллов/ч · Добыча угля · +Скорость сбора +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -174,7 +174,7 @@
             "kind": "stronghold",
             "name": "Стальной Бункер #13",
             "production": "+40 Кристаллов/ч · Добыча угля · +ОЗ отряда +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -185,7 +185,7 @@
             "kind": "city",
             "name": "Вьюжный Бастион #3",
             "production": "+80 Кристаллов/ч · Обогрев · +Сталь +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -196,7 +196,7 @@
             "kind": "city",
             "name": "Снежный Форт #14",
             "production": "+80 Кристаллов/ч · Обогрев · +Зерно +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -207,7 +207,7 @@
             "kind": "stronghold",
             "name": "Багряный Застава #4",
             "production": "+40 Кристаллов/ч · Добыча угля · +Защита войск +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -218,7 +218,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Шахта #15",
             "production": "+40 Кристаллов/ч · Добыча угля · +Атака войск +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -229,7 +229,7 @@
             "kind": "city",
             "name": "Теневой Оплот #5",
             "production": "+80 Кристаллов/ч · Обогрев · +Скорость марша +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -240,7 +240,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Бункер #7",
             "production": "+40 Кристаллов/ч · Добыча угля · +Атака войск +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -251,7 +251,7 @@
             "kind": "city",
             "name": "Ледяной Рубеж #9",
             "production": "+80 Кристаллов/ч · Обогрев · +Сталь +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -262,7 +262,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Пост #11",
             "production": "+40 Кристаллов/ч · Добыча угля · +Атака войск +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "10 000 RES",
             "fireCrystalsPerHour": 40
         },
         {
@@ -273,7 +273,7 @@
             "kind": "city",
             "name": "Багряный Узел #16",
             "production": "+80 Кристаллов/ч · Обогрев · +Нефть +15%",
-            "requiredResistance": "~12 000+ RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 80
         },
         {
@@ -284,7 +284,7 @@
             "kind": "city",
             "name": "Ледяной Приют #24",
             "production": "+55 Кристаллов/ч · Обогрев · +Скорость марша +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -295,7 +295,7 @@
             "kind": "city",
             "name": "Багряный Форт #7",
             "production": "+55 Кристаллов/ч · Обогрев · +Скорость стройки +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -306,7 +306,7 @@
             "kind": "stronghold",
             "name": "Полярный Редут #9",
             "production": "+28 Кристаллов/ч · Добыча угля · +Защита войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -317,7 +317,7 @@
             "kind": "city",
             "name": "Гранитный Аванпост #11",
             "production": "+55 Кристаллов/ч · Обогрев · +Нефть +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -328,7 +328,7 @@
             "kind": "stronghold",
             "name": "Северный Арсенал #13",
             "production": "+28 Кристаллов/ч · Добыча угля · +Защита войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -339,7 +339,7 @@
             "kind": "city",
             "name": "Кристальный Форт #15",
             "production": "+55 Кристаллов/ч · Обогрев · +Зерно +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -350,7 +350,7 @@
             "kind": "stronghold",
             "name": "Снежный Застава #17",
             "production": "+28 Кристаллов/ч · Добыча угля · +Защита войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -361,7 +361,7 @@
             "kind": "city",
             "name": "Вьюжный Рубеж #18",
             "production": "+55 Кристаллов/ч · Обогрев · +Скорость марша +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -372,7 +372,7 @@
             "kind": "city",
             "name": "Северный Узел #1",
             "production": "+55 Кристаллов/ч · Обогрев · +Скорость стройки +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -383,7 +383,7 @@
             "kind": "stronghold",
             "name": "Теневой Бункер #8",
             "production": "+28 Кристаллов/ч · Добыча угля · +Атака войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -394,7 +394,7 @@
             "kind": "city",
             "name": "Сумрачный Рубеж #10",
             "production": "+55 Кристаллов/ч · Обогрев · +Сталь +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -405,7 +405,7 @@
             "kind": "stronghold",
             "name": "Ледяной Пост #12",
             "production": "+28 Кристаллов/ч · Добыча угля · +Атака войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -416,7 +416,7 @@
             "kind": "city",
             "name": "Мёрзлый Оплот #14",
             "production": "+55 Кристаллов/ч · Обогрев · +Дерево +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -427,7 +427,7 @@
             "kind": "stronghold",
             "name": "Стальной Шахта #16",
             "production": "+28 Кристаллов/ч · Добыча угля · +Атака войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -438,7 +438,7 @@
             "kind": "stronghold",
             "name": "Багряный Арсенал #19",
             "production": "+28 Кристаллов/ч · Добыча угля · +Скорость сбора +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -449,7 +449,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Бункер #2",
             "production": "+28 Кристаллов/ч · Добыча угля · +ОЗ отряда +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -460,7 +460,7 @@
             "kind": "city",
             "name": "Теневой Бастион #20",
             "production": "+55 Кристаллов/ч · Обогрев · +Дерево +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -471,7 +471,7 @@
             "kind": "city",
             "name": "Кристальный Аванпост #3",
             "production": "+55 Кристаллов/ч · Обогрев · +Зерно +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -482,7 +482,7 @@
             "kind": "stronghold",
             "name": "Полярный Редут #21",
             "production": "+28 Кристаллов/ч · Добыча угля · +Защита войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -493,7 +493,7 @@
             "kind": "stronghold",
             "name": "Стальной Шахта #4",
             "production": "+28 Кристаллов/ч · Добыча угля · +Атака войск +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -504,7 +504,7 @@
             "kind": "city",
             "name": "Сумрачный Оплот #22",
             "production": "+55 Кристаллов/ч · Обогрев · +Сталь +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -515,7 +515,7 @@
             "kind": "city",
             "name": "Снежный Цитадель #5",
             "production": "+55 Кристаллов/ч · Обогрев · +Нефть +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 55
         },
         {
@@ -526,7 +526,7 @@
             "kind": "stronghold",
             "name": "Гранитный Застава #23",
             "production": "+28 Кристаллов/ч · Добыча угля · +Скорость сбора +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -537,7 +537,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Пост #6",
             "production": "+28 Кристаллов/ч · Добыча угля · +ОЗ отряда +12%",
-            "requiredResistance": "~9 000–10 000 RES",
+            "requiredResistance": "9 500 RES",
             "fireCrystalsPerHour": 28
         },
         {
@@ -548,7 +548,7 @@
             "kind": "stronghold",
             "name": "Стальной Пост #31",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -559,7 +559,7 @@
             "kind": "stronghold",
             "name": "Снежный Арсенал #8",
             "production": "+18 Кристаллов/ч · Добыча угля · +Скорость сбора +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -570,7 +570,7 @@
             "kind": "stronghold",
             "name": "Теневой Шахта #23",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -581,7 +581,7 @@
             "kind": "city",
             "name": "Снежный Форт #32",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость стройки +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -592,7 +592,7 @@
             "kind": "city",
             "name": "Вьюжный Приют #9",
             "production": "+35 Кристаллов/ч · Обогрев · +Дерево +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -603,7 +603,7 @@
             "kind": "stronghold",
             "name": "Теневой Шахта #11",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -614,7 +614,7 @@
             "kind": "city",
             "name": "Сумрачный Бастион #13",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость марша +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -625,7 +625,7 @@
             "kind": "stronghold",
             "name": "Ледяной Бункер #15",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -636,7 +636,7 @@
             "kind": "city",
             "name": "Мёрзлый Приют #17",
             "production": "+35 Кристаллов/ч · Обогрев · +Сталь +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -647,7 +647,7 @@
             "kind": "stronghold",
             "name": "Стальной Пост #19",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -658,7 +658,7 @@
             "kind": "city",
             "name": "Вьюжный Бастион #21",
             "production": "+35 Кристаллов/ч · Обогрев · +Дерево +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -669,7 +669,7 @@
             "kind": "stronghold",
             "name": "Багряный Редут #22",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -680,7 +680,7 @@
             "kind": "city",
             "name": "Полярный Форт #24",
             "production": "+35 Кристаллов/ч · Обогрев · +Нефть +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -691,7 +691,7 @@
             "kind": "city",
             "name": "Сумрачный Приют #1",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость марша +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -702,7 +702,7 @@
             "kind": "stronghold",
             "name": "Багряный Редут #10",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -713,7 +713,7 @@
             "kind": "city",
             "name": "Полярный Аванпост #12",
             "production": "+35 Кристаллов/ч · Обогрев · +Нефть +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -724,7 +724,7 @@
             "kind": "stronghold",
             "name": "Гранитный Арсенал #14",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -735,7 +735,7 @@
             "kind": "city",
             "name": "Северный Форт #16",
             "production": "+35 Кристаллов/ч · Обогрев · +Зерно +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -746,7 +746,7 @@
             "kind": "stronghold",
             "name": "Кристальный Застава #18",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -757,7 +757,7 @@
             "kind": "city",
             "name": "Снежный Аванпост #20",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость стройки +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -768,7 +768,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Пост #25",
             "production": "+18 Кристаллов/ч · Добыча угля · +Атака войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -779,7 +779,7 @@
             "kind": "stronghold",
             "name": "Гранитный Арсенал #2",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -790,7 +790,7 @@
             "kind": "city",
             "name": "Гранитный Узел #26",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость стройки +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -801,7 +801,7 @@
             "kind": "city",
             "name": "Ледяной Рубеж #3",
             "production": "+35 Кристаллов/ч · Обогрев · +Дерево +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -812,7 +812,7 @@
             "kind": "stronghold",
             "name": "Ледяной Бункер #27",
             "production": "+18 Кристаллов/ч · Добыча угля · +ОЗ отряда +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -823,7 +823,7 @@
             "kind": "stronghold",
             "name": "Северный Редут #4",
             "production": "+18 Кристаллов/ч · Добыча угля · +Скорость сбора +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -834,7 +834,7 @@
             "kind": "city",
             "name": "Северный Аванпост #28",
             "production": "+35 Кристаллов/ч · Обогрев · +Зерно +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -845,7 +845,7 @@
             "kind": "city",
             "name": "Мёрзлый Бастион #5",
             "production": "+35 Кристаллов/ч · Обогрев · +Сталь +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -856,7 +856,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Шахта #29",
             "production": "+18 Кристаллов/ч · Добыча угля · +Атака войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -867,7 +867,7 @@
             "kind": "stronghold",
             "name": "Кристальный Застава #6",
             "production": "+18 Кристаллов/ч · Добыча угля · +Защита войск +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "8 000 RES",
             "fireCrystalsPerHour": 18
         },
         {
@@ -878,7 +878,7 @@
             "kind": "city",
             "name": "Кристальный Цитадель #30",
             "production": "+35 Кристаллов/ч · Обогрев · +Нефть +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -889,7 +889,7 @@
             "kind": "city",
             "name": "Стальной Оплот #7",
             "production": "+35 Кристаллов/ч · Обогрев · +Скорость марша +9%",
-            "requiredResistance": "~6 500–7 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 35
         },
         {
@@ -900,7 +900,7 @@
             "kind": "city",
             "name": "Теневой Бастион #38",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость марша +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -911,7 +911,7 @@
             "kind": "city",
             "name": "Кристальный Форт #9",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость стройки +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -922,7 +922,7 @@
             "kind": "stronghold",
             "name": "Полярный Арсенал #39",
             "production": "+10 Кристаллов/ч · Добыча угля · +Защита войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -933,7 +933,7 @@
             "kind": "stronghold",
             "name": "Стальной Бункер #10",
             "production": "+10 Кристаллов/ч · Добыча угля · +Атака войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -944,7 +944,7 @@
             "kind": "city",
             "name": "Полярный Узел #27",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость стройки +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -955,7 +955,7 @@
             "kind": "stronghold",
             "name": "Гранитный Редут #29",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -966,7 +966,7 @@
             "kind": "city",
             "name": "Сумрачный Оплот #40",
             "production": "+20 Кристаллов/ч · Обогрев · +Дерево +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -977,7 +977,7 @@
             "kind": "city",
             "name": "Снежный Узел #11",
             "production": "+20 Кристаллов/ч · Обогрев · +Зерно +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -988,7 +988,7 @@
             "kind": "stronghold",
             "name": "Багряный Застава #13",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -999,7 +999,7 @@
             "kind": "city",
             "name": "Полярный Цитадель #15",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость стройки +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1010,7 +1010,7 @@
             "kind": "stronghold",
             "name": "Гранитный Редут #17",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1021,7 +1021,7 @@
             "kind": "city",
             "name": "Северный Узел #19",
             "production": "+20 Кристаллов/ч · Обогрев · +Нефть +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1032,7 +1032,7 @@
             "kind": "stronghold",
             "name": "Кристальный Арсенал #21",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1043,7 +1043,7 @@
             "kind": "city",
             "name": "Снежный Цитадель #23",
             "production": "+20 Кристаллов/ч · Обогрев · +Зерно +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1054,7 +1054,7 @@
             "kind": "stronghold",
             "name": "Багряный Застава #25",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1065,7 +1065,7 @@
             "kind": "city",
             "name": "Теневой Приют #26",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость марша +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1076,7 +1076,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Бункер #28",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1087,7 +1087,7 @@
             "kind": "city",
             "name": "Ледяной Бастион #30",
             "production": "+20 Кристаллов/ч · Обогрев · +Сталь +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1098,7 +1098,7 @@
             "kind": "city",
             "name": "Багряный Форт #1",
             "production": "+20 Кристаллов/ч · Обогрев · +Нефть +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1109,7 +1109,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Шахта #12",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1120,7 +1120,7 @@
             "kind": "city",
             "name": "Теневой Бастион #14",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость марша +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1131,7 +1131,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Бункер #16",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1142,7 +1142,7 @@
             "kind": "city",
             "name": "Ледяной Приют #18",
             "production": "+20 Кристаллов/ч · Обогрев · +Сталь +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1153,7 +1153,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Пост #20",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1164,7 +1164,7 @@
             "kind": "city",
             "name": "Стальной Бастион #22",
             "production": "+20 Кристаллов/ч · Обогрев · +Дерево +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1175,7 +1175,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Шахта #24",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1186,7 +1186,7 @@
             "kind": "stronghold",
             "name": "Северный Застава #31",
             "production": "+10 Кристаллов/ч · Добыча угля · +Защита войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1197,7 +1197,7 @@
             "kind": "stronghold",
             "name": "Теневой Пост #2",
             "production": "+10 Кристаллов/ч · Добыча угля · +Атака войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1208,7 +1208,7 @@
             "kind": "city",
             "name": "Мёрзлый Оплот #32",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость марша +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1219,7 +1219,7 @@
             "kind": "city",
             "name": "Полярный Узел #3",
             "production": "+20 Кристаллов/ч · Обогрев · +Скорость стройки +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1230,7 +1230,7 @@
             "kind": "stronghold",
             "name": "Кристальный Арсенал #33",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1241,7 +1241,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Бункер #4",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1252,7 +1252,7 @@
             "kind": "city",
             "name": "Стальной Приют #34",
             "production": "+20 Кристаллов/ч · Обогрев · +Дерево +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1263,7 +1263,7 @@
             "kind": "city",
             "name": "Гранитный Аванпост #5",
             "production": "+20 Кристаллов/ч · Обогрев · +Зерно +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1274,7 +1274,7 @@
             "kind": "stronghold",
             "name": "Снежный Редут #35",
             "production": "+10 Кристаллов/ч · Добыча угля · +Защита войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1285,7 +1285,7 @@
             "kind": "stronghold",
             "name": "Ледяной Шахта #6",
             "production": "+10 Кристаллов/ч · Добыча угля · +Атака войск +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1296,7 +1296,7 @@
             "kind": "city",
             "name": "Вьюжный Рубеж #36",
             "production": "+20 Кристаллов/ч · Обогрев · +Сталь +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1307,7 +1307,7 @@
             "kind": "city",
             "name": "Северный Цитадель #7",
             "production": "+20 Кристаллов/ч · Обогрев · +Нефть +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 20
         },
         {
@@ -1318,7 +1318,7 @@
             "kind": "stronghold",
             "name": "Багряный Застава #37",
             "production": "+10 Кристаллов/ч · Добыча угля · +Скорость сбора +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1329,7 +1329,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Пост #8",
             "production": "+10 Кристаллов/ч · Добыча угля · +ОЗ отряда +6%",
-            "requiredResistance": "~4 500–5 000 RES",
+            "requiredResistance": "6 000 RES",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1340,7 +1340,7 @@
             "kind": "city",
             "name": "Стальной Оплот #1",
             "production": "+10 Кристаллов/ч · Обогрев · +Сталь +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1351,7 +1351,7 @@
             "kind": "stronghold",
             "name": "Полярный Редут #30",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1362,7 +1362,7 @@
             "kind": "city",
             "name": "Гранитный Цитадель #32",
             "production": "+10 Кристаллов/ч · Обогрев · +Нефть +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1373,7 +1373,7 @@
             "kind": "stronghold",
             "name": "Северный Арсенал #34",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1384,7 +1384,7 @@
             "kind": "city",
             "name": "Кристальный Узел #36",
             "production": "+10 Кристаллов/ч · Обогрев · +Зерно +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1395,7 +1395,7 @@
             "kind": "stronghold",
             "name": "Снежный Застава #14",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1406,7 +1406,7 @@
             "kind": "city",
             "name": "Багряный Цитадель #16",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость стройки +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1417,7 +1417,7 @@
             "kind": "stronghold",
             "name": "Полярный Редут #18",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1428,7 +1428,7 @@
             "kind": "city",
             "name": "Гранитный Узел #20",
             "production": "+10 Кристаллов/ч · Обогрев · +Нефть +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1439,7 +1439,7 @@
             "kind": "stronghold",
             "name": "Северный Арсенал #22",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1450,7 +1450,7 @@
             "kind": "city",
             "name": "Кристальный Цитадель #24",
             "production": "+10 Кристаллов/ч · Обогрев · +Зерно +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1461,7 +1461,7 @@
             "kind": "stronghold",
             "name": "Снежный Застава #26",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1472,7 +1472,7 @@
             "kind": "city",
             "name": "Багряный Узел #28",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость стройки +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1483,7 +1483,7 @@
             "kind": "stronghold",
             "name": "Северный Арсенал #10",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1494,7 +1494,7 @@
             "kind": "stronghold",
             "name": "Ледяной Пост #45",
             "production": "+5 Кристаллов/ч · Добыча угля · +ОЗ отряда +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1505,7 +1505,7 @@
             "kind": "city",
             "name": "Мёрзлый Приют #11",
             "production": "+10 Кристаллов/ч · Обогрев · +Дерево +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1516,7 +1516,7 @@
             "kind": "city",
             "name": "Северный Аванпост #46",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость стройки +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1527,7 +1527,7 @@
             "kind": "stronghold",
             "name": "Кристальный Редут #12",
             "production": "+5 Кристаллов/ч · Добыча угля · +Защита войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1538,7 +1538,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Бункер #47",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1549,7 +1549,7 @@
             "kind": "city",
             "name": "Стальной Рубеж #13",
             "production": "+10 Кристаллов/ч · Обогрев · +Сталь +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1560,7 +1560,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Шахта #31",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1571,7 +1571,7 @@
             "kind": "city",
             "name": "Ледяной Оплот #33",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость марша +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1582,7 +1582,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Бункер #35",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1593,7 +1593,7 @@
             "kind": "city",
             "name": "Кристальный Цитадель #48",
             "production": "+10 Кристаллов/ч · Обогрев · +Зерно +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1604,7 +1604,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Пост #15",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1615,7 +1615,7 @@
             "kind": "city",
             "name": "Теневой Оплот #17",
             "production": "+10 Кристаллов/ч · Обогрев · +Дерево +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1626,7 +1626,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Шахта #19",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1637,7 +1637,7 @@
             "kind": "city",
             "name": "Ледяной Рубеж #21",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость марша +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1648,7 +1648,7 @@
             "kind": "stronghold",
             "name": "Мёрзлый Бункер #23",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1659,7 +1659,7 @@
             "kind": "city",
             "name": "Стальной Оплот #25",
             "production": "+10 Кристаллов/ч · Обогрев · +Сталь +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1670,7 +1670,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Пост #27",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1681,7 +1681,7 @@
             "kind": "city",
             "name": "Теневой Рубеж #29",
             "production": "+10 Кристаллов/ч · Обогрев · +Дерево +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1692,7 +1692,7 @@
             "kind": "stronghold",
             "name": "Снежный Застава #2",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1703,7 +1703,7 @@
             "kind": "stronghold",
             "name": "Стальной Шахта #37",
             "production": "+5 Кристаллов/ч · Добыча угля · +ОЗ отряда +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1714,7 +1714,7 @@
             "kind": "city",
             "name": "Вьюжный Приют #3",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость марша +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1725,7 +1725,7 @@
             "kind": "city",
             "name": "Снежный Аванпост #38",
             "production": "+10 Кристаллов/ч · Обогрев · +Нефть +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1736,7 +1736,7 @@
             "kind": "stronghold",
             "name": "Багряный Арсенал #4",
             "production": "+5 Кристаллов/ч · Добыча угля · +Защита войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1747,7 +1747,7 @@
             "kind": "stronghold",
             "name": "Вьюжный Пост #39",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1758,7 +1758,7 @@
             "kind": "city",
             "name": "Теневой Рубеж #5",
             "production": "+10 Кристаллов/ч · Обогрев · +Дерево +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1769,7 +1769,7 @@
             "kind": "city",
             "name": "Багряный Цитадель #40",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость стройки +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1780,7 +1780,7 @@
             "kind": "stronghold",
             "name": "Полярный Редут #6",
             "production": "+5 Кристаллов/ч · Добыча угля · +Скорость сбора +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1791,7 +1791,7 @@
             "kind": "stronghold",
             "name": "Теневой Бункер #41",
             "production": "+5 Кристаллов/ч · Добыча угля · +ОЗ отряда +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1802,7 +1802,7 @@
             "kind": "city",
             "name": "Сумрачный Бастион #7",
             "production": "+10 Кристаллов/ч · Обогрев · +Сталь +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1813,7 +1813,7 @@
             "kind": "city",
             "name": "Полярный Форт #42",
             "production": "+10 Кристаллов/ч · Обогрев · +Зерно +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1824,7 +1824,7 @@
             "kind": "stronghold",
             "name": "Гранитный Застава #8",
             "production": "+5 Кристаллов/ч · Добыча угля · +Защита войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1835,7 +1835,7 @@
             "kind": "stronghold",
             "name": "Сумрачный Шахта #43",
             "production": "+5 Кристаллов/ч · Добыча угля · +Атака войск +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "4 000 RES",
             "fireCrystalsPerHour": 5
         },
         {
@@ -1846,7 +1846,7 @@
             "kind": "city",
             "name": "Ледяной Оплот #9",
             "production": "+10 Кристаллов/ч · Обогрев · +Скорость марша +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         },
         {
@@ -1857,7 +1857,7 @@
             "kind": "city",
             "name": "Гранитный Узел #44",
             "production": "+10 Кристаллов/ч · Обогрев · +Нефть +3%",
-            "requiredResistance": "3 000 RES",
+            "requiredResistance": "Без сопротивления",
             "fireCrystalsPerHour": 10
         }
     ]

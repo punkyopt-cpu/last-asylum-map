@@ -19,4 +19,8 @@ export const APP_CONFIG = {
         max: 999,
         center: 500,
     },
+    captureRules: {
+        /** false = только прямое касание стороной (верх/низ/лево/право); true = включая диагонали */
+        allowDiagonalAdjacency: false,
+    },
 } as const

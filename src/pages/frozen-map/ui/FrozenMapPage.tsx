@@ -1,6 +1,7 @@
 import {AlertCircle, Snowflake} from 'lucide-react'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
+import {APP_CONFIG} from '@/shared/config'
 import {Badge} from '@/shared/ui/badge'
 import {Button} from '@/shared/ui/button'
 import {Input} from '@/shared/ui/input'
@@ -8,6 +9,7 @@ import {Input} from '@/shared/ui/input'
 import {useMapExport} from '../hooks/useMapExport'
 import {useMapPersistence} from '../hooks/useMapPersistence'
 import {useMapViewport} from '../hooks/useMapViewport'
+import {computeAdjacencyViolations} from '../model/captureRules'
 import {FROZEN_ERA_NODES, TOP_15_ALLIANCES} from '../model/frozenEraSeed'
 import type {MapCaptureStep} from '../model/types'
 import {useMapStore} from '../model/useMapStore'
@@ -115,15 +117,15 @@ export function FrozenMapPage({
         [activeDay.assignments, effectiveNodes],
     )
 
-    const disconnectedNodeIds = useMemo(() => {
-        const set = new Set<string>()
-        for (const stats of Object.values(statsByAlliance)) {
-            for (const id of stats.disconnectedNodeIds) {
-                set.add(id)
-            }
-        }
-        return set
-    }, [statsByAlliance])
+    const adjacencyViolationIds = useMemo(
+        () =>
+            computeAdjacencyViolations(
+                effectiveNodes,
+                activeDay.assignments,
+                APP_CONFIG.captureRules.allowDiagonalAdjacency,
+            ),
+        [activeDay.assignments, effectiveNodes],
+    )
 
     const visibleNodeIds = useMemo(() => {
         const set = new Set<string>()
@@ -315,7 +317,7 @@ export function FrozenMapPage({
                         alliances={TOP_15_ALLIANCES}
                         assignments={activeDay.assignments}
                         capturePlan={activeDay.capturePlan}
-                        disconnectedNodeIds={disconnectedNodeIds}
+                        adjacencyViolationIds={adjacencyViolationIds}
                         selectedNodeId={tooltipNodeId ?? modalNodeId}
                         showDiff={showDiff}
                         diffByNodeId={dayDiff?.byNodeId ?? null}
@@ -335,6 +337,7 @@ export function FrozenMapPage({
                             prevAlliance={tooltipPrevAlliance}
                             diffEntry={tooltipDiffEntry}
                             captureStep={activeDay.capturePlan[tooltipNode.id] ?? null}
+                            hasAdjacencyViolation={adjacencyViolationIds.has(tooltipNode.id)}
                             note={activeDay.notes[tooltipNode.id] ?? ''}
                             readOnly={readOnly}
                             onEdit={() => setModalNodeId(tooltipNode.id)}
@@ -364,6 +367,8 @@ export function FrozenMapPage({
             <CityModal
                 key={modalNode?.id ?? 'closed'}
                 node={modalNode}
+                allNodes={effectiveNodes}
+                assignments={activeDay.assignments}
                 alliances={TOP_15_ALLIANCES}
                 assignedAllianceId={
                     modalNode ? (activeDay.assignments[modalNode.id] ?? null) : null

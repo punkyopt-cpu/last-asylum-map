@@ -22,7 +22,7 @@ interface MapCanvasProps {
     alliances: readonly Alliance[]
     assignments: Record<string, string>
     capturePlan: Record<string, MapCaptureStep>
-    disconnectedNodeIds: ReadonlySet<string>
+    adjacencyViolationIds: ReadonlySet<string>
     selectedNodeId: string | null
     showDiff: boolean
     diffByNodeId: Record<string, NodeDiffEntry> | null
@@ -50,7 +50,7 @@ export const MapCanvas = memo(function MapCanvas({
     alliances,
     assignments,
     capturePlan,
-    disconnectedNodeIds,
+    adjacencyViolationIds,
     selectedNodeId,
     showDiff,
     diffByNodeId,
@@ -313,7 +313,7 @@ export const MapCanvas = memo(function MapCanvas({
                                 : null
                             const isVisible = visibleNodeIds.has(node.id)
                             const isSelected = selectedNodeId === node.id
-                            const isDisconnected = disconnectedNodeIds.has(node.id)
+                            const hasAdjacencyViolation = adjacencyViolationIds.has(node.id)
                             const isDimmedByDiff = isDiffActive && diff?.kind === 'unchanged'
 
                             const fillColor = alliance
@@ -363,8 +363,27 @@ export const MapCanvas = memo(function MapCanvas({
                                         fillColor={fillColor}
                                         strokeColor={strokeColor}
                                         isSelected={isSelected}
-                                        isDisconnected={isDisconnected}
                                     />
+                                    {hasAdjacencyViolation && (
+                                        <g transform="translate(-24, -24)" pointerEvents="none">
+                                            <polygon
+                                                points="0,-10 10,8 -10,8"
+                                                fill="#facc15"
+                                                stroke="#050b16"
+                                                strokeWidth={1.8}
+                                                strokeLinejoin="round"
+                                            />
+                                            <text
+                                                y={5}
+                                                textAnchor="middle"
+                                                fill="#050b16"
+                                                fontSize={11}
+                                                fontWeight={900}
+                                            >
+                                                !
+                                            </text>
+                                        </g>
+                                    )}
                                     {captureStep && (
                                         <g transform="translate(24, -24)" pointerEvents="none">
                                             <circle
