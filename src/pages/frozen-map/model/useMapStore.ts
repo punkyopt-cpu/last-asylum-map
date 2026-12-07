@@ -36,6 +36,8 @@ interface FrozenMapState {
     plan: MapPlanSnapshot
     /** Спецификация городов из data/cities.json */
     citiesSpec: Record<string, CitySpecEntry>
+    /** Флаг, что citiesSpec был импортирован локально и требует публикации */
+    citiesDirty: boolean
     /** ID города, для которого показан тултип по клику */
     tooltipNodeId: string | null
     /** ID города, открытого в модалке выбора альянса */
@@ -46,7 +48,7 @@ interface FrozenMapState {
     layers: MapLayers
 
     hydrate: (plan: MapPlanSnapshot) => void
-    setCitiesSpec: (spec: Record<string, CitySpecEntry>) => void
+    setCitiesSpec: (spec: Record<string, CitySpecEntry>, dirty?: boolean) => void
     setStatus: (status: MapDataStatus, errorMessage?: string | null) => void
     setTitle: (title: string) => void
     setTooltipNodeId: (nodeId: string | null) => void
@@ -109,6 +111,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
     errorMessage: null,
     plan: createDefaultPlanSnapshot(),
     citiesSpec: {},
+    citiesDirty: false,
     tooltipNodeId: null,
     modalNodeId: null,
     readOnly: false,
@@ -123,7 +126,7 @@ export const useMapStore = create<FrozenMapState>((set) => ({
             plan,
         }),
 
-    setCitiesSpec: (citiesSpec) => set({citiesSpec}),
+    setCitiesSpec: (citiesSpec, dirty = false) => set({citiesSpec, citiesDirty: dirty}),
 
     setStatus: (status, errorMessage = null) => set({status, errorMessage}),
 

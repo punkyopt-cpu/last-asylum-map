@@ -374,6 +374,88 @@ export function parsePlanSnapshot(raw: unknown): MapPlanSnapshot | null {
 
 const VALID_KINDS = new Set<string>(['royal_city', 'city', 'stronghold'])
 
+export interface CitiesValidationResult {
+    ok: boolean
+    specById: Record<string, CitySpecEntry>
+    citiesArray: CitySpecEntry[]
+    errors: string[]
+}
+
+/**
+ * Строгая верификация `data/cities.json` при импорте и перед публикацией с фронта.
+ */
+export function validateCitiesSpec(raw: unknown): CitiesValidationResult {
+    const errors: string[] = []
+    if (!isRecord(raw) || !Array.isArray(raw.cities) || raw.cities.length === 0) {
+        return {
+            ok: false,
+            specById: {},
+            citiesArray: [],
+            errors: ['Файл cities.json должен содержать непустой массив "cities".'],
+        }
+    }
+
+    const specById: Record<string, CitySpecEntry> = {}
+    const citiesArray: CitySpecEntry[] = []
+
+    for (let i = 0; i < raw.cities.length; i++) {
+        const item = raw.cities[i]
+        if (!isRecord(item) || typeof item.id !== 'string') {
+            errors.push(`cities[${i}]: отсутствует строковый "id".`)
+            continue
+        }
+        if (!VALID_NODE_IDS.has(item.id)) {
+            errors.push(`cities[${i}]: неизвестный ID города "${item.id}".`)
+            continue
+        }
+        if (specById[item.id]) {
+            errors.push(`cities[${i}]: дубликат ID города "${item.id}".`)
+            continue
+        }
+
+        const entry: CitySpecEntry = {id: item.id}
+        if (item.kind !== undefined) {
+            if (typeof item.kind !== 'string' || !VALID_KINDS.has(item.kind)) {
+                errors.push(`cities[${i}] (${item.id}): некорректный kind.`)
+                continue
+            }
+            entry.kind = item.kind as MapNodeKind
+        }
+        if (typeof item.name === 'string' && item.name.trim().length > 0) {
+            entry.name = item.name.trim()
+        }
+        if (typeof item.production === 'string' && item.production.trim().length > 0) {
+            entry.production = item.production.trim()
+        }
+        if (
+            typeof item.requiredResistance === 'string' &&
+            item.requiredResistance.trim().length > 0
+        ) {
+            entry.requiredResistance = item.requiredResistance.trim()
+        }
+        if (item.fireCrystalsPerHour !== undefined) {
+            if (
+                typeof item.fireCrystalsPerHour !== 'number' ||
+                !Number.isFinite(item.fireCrystalsPerHour) ||
+                item.fireCrystalsPerHour < 0
+            ) {
+                errors.push(`cities[${i}] (${item.id}): некорректный fireCrystalsPerHour.`)
+                continue
+            }
+            entry.fireCrystalsPerHour = Math.round(item.fireCrystalsPerHour)
+        }
+
+        specById[item.id] = entry
+        citiesArray.push(entry)
+    }
+
+    if (errors.length > 0) {
+        return {ok: false, specById: {}, citiesArray: [], errors}
+    }
+
+    return {ok: true, specById, citiesArray, errors: []}
+}
+
 /**
  * Безопасно разбирает файл-спецификацию городов `data/cities.json` в словарь по `nodeId`.
  * Невалидные записи игнорируются, чтобы ошибка в одном городе не ломала карту.

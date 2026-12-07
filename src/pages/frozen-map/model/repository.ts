@@ -5,6 +5,7 @@ import {
     createDefaultPlanSnapshot,
     parseCitiesSpec,
     parsePlanSnapshot,
+    validateCitiesSpec,
     validatePlanSnapshot,
 } from './validation'
 
@@ -12,12 +13,12 @@ export {
     createDefaultPlanSnapshot,
     parseCitiesSpec,
     parsePlanSnapshot,
+    validateCitiesSpec,
     validatePlanSnapshot,
 } from './validation'
 
 /**
- * Интерфейс репозитория для чтения, локального черновика и публикации плана карты,
- * а также загрузки файла-спецификации городов `data/cities.json`.
+ * Интерфейс репозитория для чтения, локального черновика и публикации `plan.json` и `cities.json`.
  */
 export interface MapPlanRepository {
     load(preferRemote?: boolean): Promise<MapPlanSnapshot>
@@ -25,7 +26,8 @@ export interface MapPlanRepository {
     checkRemoteUpdate(): Promise<MapPlanSnapshot | null>
     save(snapshot: MapPlanSnapshot): Promise<void>
     reset(): Promise<MapPlanSnapshot>
-    publish(snapshot: MapPlanSnapshot, token: string): Promise<void>
+    publish(snapshot: MapPlanSnapshot, token: string, forceOverwrite?: boolean): Promise<void>
+    publishCitiesSpec(citiesSpec: Record<string, CitySpecEntry>, token: string): Promise<void>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -56,13 +58,10 @@ function getGitHubFileUrl(filePath: string): string {
     return `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`
 }
 
-function getGitHubContentsUrl(): string {
-    return getGitHubFileUrl(APP_CONFIG.github.planFilePath)
-}
-
 /**
  * Репозиторий поверх GitHub Contents API + локальный черновик в localStorage.
- * Перед публикацией выполняет строгую верификацию схемы `plan.json` v3.
+ * Отслеживает базовый `SHA` файла `data/plan.json`, чтобы при ручной публикации
+ * не затереть случайно чужой `git push`, и выполняет строгую верификацию перед PUT.
  */
 export class GitHubMapPlanRepository implements MapPlanRepository {
     private readonly storageKey: string
@@ -88,7 +87,7 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
         snapshot: MapPlanSnapshot | null
     }> {
         try {
-            const url = `${getGitHubContentsUrl()}?ref=${APP_CONFIG.github.branch}`
+            const url = `${getGitHubFileUrl(APP_CONFIG.github.planFilePath)}?ref=${APP_CONFIG.github.branch}`
             const headers: Record<string, string> = {
                 Accept: 'application/vnd.github+json',
             }
@@ -182,23 +181,19 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
         return fresh
     }
 
-    async publish(snapshot: MapPlanSnapshot, token: string): Promise<void> {
+    private async putGitHubFile(
+        filePath: string,
+        jsonContent: string,
+        commitMessage: string,
+        token: string,
+        expectedSha?: string | null,
+    ): Promise<string | null> {
         const cleanToken = token.trim()
         if (!cleanToken) {
             throw new Error('Укажите GitHub Personal Access Token.')
         }
 
-        const payloadSnapshot: MapPlanSnapshot = {
-            ...snapshot,
-            updatedAt: new Date().toISOString(),
-        }
-
-        const validation = validatePlanSnapshot(payloadSnapshot, true)
-        if (!validation.ok || !validation.snapshot) {
-            throw new Error(`Верификация plan.json не пройдена: ${validation.errors.join(' ')}`)
-        }
-
-        const contentsUrl = getGitHubContentsUrl()
+        const contentsUrl = getGitHubFileUrl(filePath)
         let existingSha: string | undefined
 
         const getRes = await fetch(`${contentsUrl}?ref=${APP_CONFIG.github.branch}`, {
@@ -218,9 +213,15 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
             throw new Error('Неверный токен или не хватает прав Contents (Read and write).')
         }
 
+        if (expectedSha && existingSha && existingSha !== expectedSha) {
+            throw new Error(
+                'CONFLICT: Файл на GitHub обновился после открытия страницы (например, через git push). Нажмите «Обновить с GitHub» или «Перезаписать всё равно».',
+            )
+        }
+
         const body: Record<string, unknown> = {
-            message: `chore(карта): обновить распределение (${validation.snapshot.activeDate})`,
-            content: encodeUtf8Base64(`${JSON.stringify(validation.snapshot, null, 2)}\n`),
+            message: commitMessage,
+            content: encodeUtf8Base64(`${jsonContent}\n`),
             branch: APP_CONFIG.github.branch,
         }
         if (existingSha) {
@@ -244,12 +245,69 @@ export class GitHubMapPlanRepository implements MapPlanRepository {
                 )
             }
             if (putRes.status === 409) {
-                throw new Error('Конфликт версий файла — нажмите «Опубликовать» ещё раз.')
+                throw new Error(
+                    'CONFLICT: Конфликт версий файла на GitHub — нажмите «Опубликовать» ещё раз.',
+                )
             }
             throw new Error(`Ошибка GitHub API (${putRes.status}).`)
         }
 
+        const putData: unknown = await putRes.json()
+        if (
+            isRecord(putData) &&
+            isRecord(putData.content) &&
+            typeof putData.content.sha === 'string'
+        ) {
+            return putData.content.sha
+        }
+        return null
+    }
+
+    async publish(snapshot: MapPlanSnapshot, token: string, forceOverwrite = false): Promise<void> {
+        const payloadSnapshot: MapPlanSnapshot = {
+            ...snapshot,
+            updatedAt: new Date().toISOString(),
+        }
+
+        const validation = validatePlanSnapshot(payloadSnapshot, true)
+        if (!validation.ok || !validation.snapshot) {
+            throw new Error(`Верификация plan.json не пройдена: ${validation.errors.join(' ')}`)
+        }
+
+        const newSha = await this.putGitHubFile(
+            APP_CONFIG.github.planFilePath,
+            JSON.stringify(validation.snapshot, null, 2),
+            `chore(карта): обновить распределение (${validation.snapshot.activeDate})`,
+            token,
+            forceOverwrite ? null : this.lastSha,
+        )
+
+        if (newSha) {
+            this.lastSha = newSha
+            this.lastEtag = null
+        }
+
         await this.save(validation.snapshot)
+    }
+
+    async publishCitiesSpec(
+        citiesSpec: Record<string, CitySpecEntry>,
+        token: string,
+    ): Promise<void> {
+        const citiesArray = Object.values(citiesSpec).sort((a, b) => a.id.localeCompare(b.id))
+        const payload = {version: 1, cities: citiesArray}
+        const validation = validateCitiesSpec(payload)
+        if (!validation.ok) {
+            throw new Error(`Верификация cities.json не пройдена: ${validation.errors.join(' ')}`)
+        }
+
+        await this.putGitHubFile(
+            APP_CONFIG.github.citiesFilePath,
+            JSON.stringify(payload, null, 4),
+            'chore(карта): обновить спецификацию городов cities.json',
+            token,
+            null,
+        )
     }
 }
 

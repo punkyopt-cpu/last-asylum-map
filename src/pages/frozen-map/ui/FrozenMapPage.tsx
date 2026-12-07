@@ -52,6 +52,7 @@ export function FrozenMapPage({
     const errorMessage = useMapStore((s) => s.errorMessage)
     const plan = useMapStore((s) => s.plan)
     const citiesSpec = useMapStore((s) => s.citiesSpec)
+    const citiesDirty = useMapStore((s) => s.citiesDirty)
     const tooltipNodeId = useMapStore((s) => s.tooltipNodeId)
     const modalNodeId = useMapStore((s) => s.modalNodeId)
     const readOnly = useMapStore((s) => s.readOnly)
@@ -82,7 +83,7 @@ export function FrozenMapPage({
         setReadOnly(initialReadOnly)
     }, [initialReadOnly, setReadOnly])
 
-    const {isPublishing, exportJson, importJsonFile, publishPlan, resetPlan} =
+    const {isPublishing, exportJson, importJsonFile, publishPlan, syncFromGitHub, resetPlan} =
         useMapPersistence(lockedReadOnly)
     const {
         viewport,
@@ -179,7 +180,13 @@ export function FrozenMapPage({
         async (file: File) => {
             const result = await importJsonFile(file)
             if (result.ok) {
-                setImportFeedback({ok: true, text: 'plan.json проверен и успешно загружен.'})
+                setImportFeedback({
+                    ok: true,
+                    text:
+                        result.kind === 'cities'
+                            ? 'cities.json проверен и применён (нажмите «Опубликовать» для сохранения в GitHub).'
+                            : 'plan.json проверен и успешно загружен.',
+                })
             } else {
                 setImportFeedback({
                     ok: false,
@@ -372,7 +379,9 @@ export function FrozenMapPage({
                 open={publishOpen}
                 onOpenChange={setPublishOpen}
                 isPublishing={isPublishing}
+                citiesDirty={citiesDirty}
                 onPublish={publishPlan}
+                onSyncFromGitHub={syncFromGitHub}
             />
 
             <UnderlayDialog
