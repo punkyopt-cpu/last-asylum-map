@@ -102,6 +102,17 @@ describe('captureRules: Пылающая печь 1–30, раскопки ци�
         expect(getLevelUnlockStatus(3, '2026-12-09', baseNowMs).isCurrentlyLocked).toBe(true)
         expect(getLevelUnlockStatus(4, '2026-12-09', baseNowMs).isLockedForDay).toBe(true)
 
+        // Цитадели (stronghold) ограничиваются сопротивлением печи, а не таймером открытия
+        expect(getLevelUnlockStatus(3, '2026-12-08', baseNowMs, 'stronghold').isLockedForDay).toBe(
+            false,
+        )
+        expect(getLevelUnlockStatus(6, '2026-12-08', baseNowMs, 'stronghold').isLockedForDay).toBe(
+            false,
+        )
+        expect(getLevelUnlockStatus(7, '2026-12-08', baseNowMs, 'royal_city').isLockedForDay).toBe(
+            true,
+        )
+
         // После наступления реального времени открытия Lv.3 открыт на любом дне
         const afterLv3Ms = Date.parse('2026-12-09T17:05:00+03:00')
         expect(getLevelUnlockStatus(3, '2026-12-08', afterLv3Ms).isLockedForDay).toBe(false)

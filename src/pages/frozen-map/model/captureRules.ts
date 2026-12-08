@@ -69,15 +69,16 @@ function formatMskDateLabel(isoTimestamp: string): string {
 /**
  * Возвращает статус блокировки уровня территории для выбранного дня плана (`activeDateIso`)
  * и реального времени (`nowMs`).
- * Уровень считается заблокированным для выбора, если он ещё не открылся в реальном времени
- * и выбранный день плана раньше даты открытия этого уровня.
+ * Блокировка по таймеру действует только на города (`city`) и Королевский город (`royal_city`);
+ * цитадели (`stronghold`) ограничиваются сопротивлением Пылающей печи и таймером не блокируются.
  */
 export function getLevelUnlockStatus(
     level: MapNodeLevel,
     activeDateIso: string,
     nowMs = Date.now(),
+    kind: MapNodeKind = 'city',
 ): LevelUnlockStatus {
-    const unlockIso = LEVEL_UNLOCK_TIMESTAMPS[level]
+    const unlockIso = kind === 'stronghold' ? null : LEVEL_UNLOCK_TIMESTAMPS[level]
     if (!unlockIso) {
         return {
             isLockedForDay: false,

@@ -142,7 +142,7 @@ export function FrozenMapPage({
     const lockedNodeIds = useMemo(() => {
         const set = new Set<string>()
         for (const node of effectiveNodes) {
-            if (getLevelUnlockStatus(node.level, activeDay.date, nowMs).isLockedForDay) {
+            if (getLevelUnlockStatus(node.level, activeDay.date, nowMs, node.kind).isLockedForDay) {
                 set.add(node.id)
             }
         }
@@ -377,6 +377,7 @@ export function FrozenMapPage({
                                 tooltipNode.level,
                                 activeDay.date,
                                 nowMs,
+                                tooltipNode.kind,
                             )}
                             note={activeDay.notes[tooltipNode.id] ?? ''}
                             readOnly={readOnly}
@@ -415,7 +416,14 @@ export function FrozenMapPage({
                 }
                 captureStep={modalNode ? (activeDay.capturePlan[modalNode.id] ?? null) : null}
                 unlockStatus={
-                    modalNode ? getLevelUnlockStatus(modalNode.level, activeDay.date, nowMs) : null
+                    modalNode
+                        ? getLevelUnlockStatus(
+                              modalNode.level,
+                              activeDay.date,
+                              nowMs,
+                              modalNode.kind,
+                          )
+                        : null
                 }
                 note={modalNode ? (activeDay.notes[modalNode.id] ?? '') : ''}
                 readOnly={readOnly}
