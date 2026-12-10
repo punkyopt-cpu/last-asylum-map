@@ -149,7 +149,7 @@ export function CityModal({
                             </div>
                             <DialogTitle className="pt-1 text-lg">{node.name}</DialogTitle>
                             <DialogDescription className="sr-only">
-                                Назначение альянса из Топ-15 и очерёдности захвата
+                                Назначение альянса из Топ-20 и очерёдности захвата
                             </DialogDescription>
                         </DialogHeader>
 
@@ -212,7 +212,7 @@ export function CityModal({
 
                             <div className="space-y-1.5">
                                 <Label htmlFor="city-alliance-select">
-                                    Альянс (Топ-15 · Сервер #43)
+                                    Альянс (Топ-20 · Сервер #43)
                                 </Label>
                                 <Select
                                     disabled={effectiveReadOnly}

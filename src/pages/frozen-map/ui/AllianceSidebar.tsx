@@ -74,7 +74,7 @@ export function AllianceSidebar({
         <aside className="border-border/80 bg-card/80 flex h-full min-h-0 w-72 shrink-0 flex-col overflow-hidden rounded-xl border">
             <div className="border-border/70 flex items-center justify-between border-b px-3 py-2.5">
                 <div className="min-w-0">
-                    <h2 className="text-sm font-semibold">Топ-15 · Сервер #43</h2>
+                    <h2 className="text-sm font-semibold">Топ-20 · Сервер #43</h2>
                     <p className="text-muted-foreground text-xs">Клик — фильтр территорий</p>
                 </div>
                 <div className="flex items-center gap-1">

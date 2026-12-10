@@ -29,10 +29,11 @@ describe('Frozen Era square map, Top-15, Diff & v3 validation', () => {
         }
     })
 
-    it('содержит фиксированный список Топ-15 альянсов сервера #43', () => {
-        expect(TOP_15_ALLIANCES).toHaveLength(15)
+    it('содержит фиксированный список Топ-20 альянсов сервера #43', () => {
+        expect(TOP_15_ALLIANCES).toHaveLength(20)
         expect(TOP_15_ALLIANCES[0]).toMatchObject({rank: 1, tag: 'MMP', name: 'ГРУППИРОВКА'})
         expect(TOP_15_ALLIANCES[14]).toMatchObject({rank: 15, tag: 'KIL', name: 'Re:Born'})
+        expect(TOP_15_ALLIANCES[19]).toMatchObject({rank: 20, tag: 'XYV', name: 'Xyphira'})
     })
 
     it('корректно считает статистику и связность цепочек от Lv.1', () => {

@@ -12,6 +12,17 @@ export interface ChangelogRelease {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
     {
+        version: 'v1.5',
+        date: '10.12.2026',
+        title: 'Расширение списка альянсов до Топ-20',
+        technicalItems: [
+            'Список альянсов сервера #43 расширен с Топ-15 до Топ-20: добавлены #16 [CRM] Caramel, #17 [EVL] EVIL EMPIRE, #18 [mXY] Top4iki, #19 [KIL3] Russia Federation и #20 [XYV] Xyphira.',
+        ],
+        simpleItems: [
+            '👥 Добавили ещё 5 альянсов в список (теперь Топ-20): [CRM] Caramel, [EVL] EVIL EMPIRE, [mXY] Top4iki, [KIL3] Russia Federation и [XYV] Xyphira.',
+        ],
+    },
+    {
         version: 'v1.4',
         date: '08.12.2026',
         title: 'Блокер закрытых уровней (Lv.3+), Королевский город и лимиты 6/4',

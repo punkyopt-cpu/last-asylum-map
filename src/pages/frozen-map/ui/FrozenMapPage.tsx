@@ -401,7 +401,7 @@ export function FrozenMapPage({
             </main>
 
             <footer className="text-muted-foreground flex items-center justify-between px-1 text-[11px]">
-                <span>Last Asylum: Plague · Сервер #43 · Топ-15 альянсов · Frozen Era</span>
+                <span>Last Asylum: Plague · Сервер #43 · Топ-20 альянсов · Frozen Era</span>
                 <span className="text-foreground/80 font-medium">© by Yopta</span>
             </footer>
 

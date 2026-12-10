@@ -14,7 +14,7 @@ const SECTOR_LABELS: Record<MapSector, string> = {
 }
 
 /**
- * Фиксированный список Топ-15 альянсов сервера #43.
+ * Фиксированный список Топ-20 альянсов сервера #43.
  */
 export const TOP_15_ALLIANCES: readonly Alliance[] = [
     {id: 'ally-1', rank: 1, tag: 'MMP', name: 'ГРУППИРОВКА', color: '#ef4444'},
@@ -32,6 +32,11 @@ export const TOP_15_ALLIANCES: readonly Alliance[] = [
     {id: 'ally-13', rank: 13, tag: 'ИоН', name: 'Орион', color: '#6366f1'},
     {id: 'ally-14', rank: 14, tag: 'Thor', name: 'ВолчьяСтая', color: '#f59e0b'},
     {id: 'ally-15', rank: 15, tag: 'KIL', name: 'Re:Born', color: '#10b981'},
+    {id: 'ally-16', rank: 16, tag: 'CRM', name: 'Caramel', color: '#d97706'},
+    {id: 'ally-17', rank: 17, tag: 'EVL', name: 'EVIL EMPIRE', color: '#f43f5e'},
+    {id: 'ally-18', rank: 18, tag: 'mXY', name: 'Top4iki', color: '#c084fc'},
+    {id: 'ally-19', rank: 19, tag: 'KIL3', name: 'Russia Federation', color: '#2563eb'},
+    {id: 'ally-20', rank: 20, tag: 'XYV', name: 'Xyphira', color: '#2dd4bf'},
 ]
 
 interface LevelSpec {
