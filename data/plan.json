@@ -2,7 +2,7 @@
   "version": 3,
   "title": "Сервер #43 — Распределение городов (Frozen Era)",
   "eraName": "Frozen Era (Snow Realm)",
-  "updatedAt": "2026-12-10T12:40:43.639Z",
+  "updatedAt": "2026-12-10T12:43:21.687Z",
   "activeDate": "2026-12-10",
   "days": [
     {
@@ -281,9 +281,9 @@
       "label": "День 4",
       "assignments": {
         "lv1-c1-r2": "ally-6",
-        "lv1-c2-r1": "ally-6",
-        "lv2-c2-r2": "ally-6",
-        "lv2-c3-r2": "ally-7",
+        "lv1-c2-r1": "ally-7",
+        "lv2-c2-r2": "ally-7",
+        "lv2-c3-r2": "ally-6",
         "lv1-c1-r4": "ally-13",
         "lv1-c1-r7": "ally-13",
         "lv2-c2-r3": "ally-6",
@@ -334,7 +334,6 @@
         "lv1-c1-r8": "ally-13",
         "lv1-c1-r9": "ally-12",
         "lv1-c1-r10": "ally-12",
-        "lv2-c4-r2": "ally-6",
         "lv3-c7-r3": "ally-2",
         "lv3-c11-r3": "ally-3",
         "lv3-c3-r7": "ally-1",
@@ -371,7 +370,11 @@
         "lv1-c3-r13": "ally-9",
         "lv2-c2-r8": "ally-12",
         "lv1-c1-r5": "ally-13",
-        "lv1-c1-r3": "ally-13"
+        "lv1-c1-r3": "ally-13",
+        "lv3-c4-r3": "ally-6",
+        "lv3-c3-r3": "ally-6",
+        "lv3-c3-r4": "ally-6",
+        "lv3-c3-r5": "ally-6"
       },
       "notes": {},
       "capturePlan": {}
