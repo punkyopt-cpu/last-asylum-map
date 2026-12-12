@@ -2,8 +2,8 @@
   "version": 3,
   "title": "Сервер #43 — Распределение городов (Frozen Era)",
   "eraName": "Frozen Era (Snow Realm)",
-  "updatedAt": "2026-12-12T20:19:54.354Z",
-  "activeDate": "2026-12-12",
+  "updatedAt": "2026-12-12T20:21:39.774Z",
+  "activeDate": "2026-12-13",
   "days": [
     {
       "date": "2026-12-07",
@@ -728,7 +728,11 @@
         "lv3-c7-r3": "ally-7",
         "lv2-c2-r9": "ally-13",
         "lv3-c3-r9": "ally-13",
-        "lv2-c2-r4": "ally-13"
+        "lv2-c2-r4": "ally-13",
+        "lv1-c1-r1": "ally-20",
+        "lv1-c1-r13": "ally-17",
+        "lv1-c2-r13": "ally-17",
+        "lv1-c3-r13": "ally-17"
       },
       "notes": {},
       "capturePlan": {}
